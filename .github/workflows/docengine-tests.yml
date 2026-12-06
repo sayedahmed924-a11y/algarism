@@ -40,3 +40,9 @@ jobs:
         run: node tests/docx-intelligence-engine.test.js
       - name: Verify DOCX intelligence preview exists
         run: test -s "docx-intelligence-preview.html"
+      - name: Check DOCX table intelligence syntax
+        run: node --check "docx-table-intelligence.js"
+      - name: Run DOCX table intelligence tests
+        run: node tests/docx-table-intelligence.test.js
+      - name: Verify DOCX table intelligence preview exists
+        run: test -s "docx-table-intelligence-preview.html"
