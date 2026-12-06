@@ -29,3 +29,21 @@ if (checked.ok) {
 ```bash
 node tests/smoke.test.js
 ```
+
+## الإضافة التالية: محلل المستندات العربية (قراءة فقط)
+- `arabic-document-analyzer.js`: وحدة مستقلة لتصنيف الخطابات والقرارات والمحاضر والتقارير والبيانات الأكاديمية والمالية.
+- استخراج العناوين والتواريخ والأسطر الشبيهة بالجداول والقوائم.
+- إظهار توصيات تنسيق دون تعديل النص.
+- الحقل `sourcePreserved: true` يوضح أن الوحدة لا تعيد كتابة المصدر ولا تعيد ترتيب أسطره.
+- لا تعتمد على مكتبات خارجية، وتعمل في Node.js والمتصفح.
+
+### الاستخدام
+```js
+const analysis = ArabicDocumentAnalyzer.analyze(text);
+console.log(analysis.classification, analysis.headings, analysis.recommendations);
+```
+
+تشغيل الاختبار:
+```bash
+node tests/arabic-analyzer.test.js
+```
