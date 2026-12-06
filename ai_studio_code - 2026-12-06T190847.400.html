@@ -11,6 +11,25 @@
 
     <!-- 2. استدعاء المكتبة الخوارزمية المنفصلة -->
     <script src="doc-engine.js"></script>
+    <!-- المحركات الإضافية المدمجة في الواجهة الرئيسية -->
+    <script src="arabic-lexicon.js"></script>
+    <script src="arabic-language-engine.js"></script>
+    <script src="arabic-document-analyzer.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+    <script src="arabic-layout-engine.js"></script>
+    <script src="arabic-docx-formatter.js"></script>
+
+    <script src="docx-structure-preserver.js"></script>
+    <script src="docx-intelligence-engine.js"></script>
+    <script src="docx-semantic-document-engine.js"></script>
+    <script src="docx-table-intelligence.js"></script>
+    <script src="human-context-engine.js"></script>
+    <script src="docx-style-recommendation-engine.js"></script>
+    <script src="docx-profile-formatter.js"></script>
+    <script src="docx-table-formatter.js"></script>
+    <script src="docx-table-layout-engine.js"></script>
+    <script src="docx-unified-pipeline.js"></script>
+
 
     <style>
         :root {
@@ -141,6 +160,28 @@
             </div>
         </div>
 
+
+        <section class="card" id="integratedIntelligencePanel">
+            <h2 style="color:var(--accent-glow);font-size:18px;margin-bottom:8px">🧠 مركز التحليل اللغوي والسياقي المتكامل</h2>
+            <p style="color:var(--text-muted);font-size:12px;margin-bottom:12px">تحليل النص نفسه المستخدم في التنسيق، مع القاموس والفهم السياقي، دون تعديل النص الأصلي.</p>
+            <div class="btn-group" style="margin-bottom:12px"><button class="btn btn-secondary" type="button" onclick="runIntegratedAnalysis()">تحليل لغوي وسياقي شامل</button></div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:12px">
+                <div class="callout-frame"><strong>نوع المستند</strong><div id="integratedDocType">لم يتم التحليل بعد</div></div>
+                <div class="callout-frame"><strong>عدد المفردات</strong><div id="integratedTokenCount">—</div></div>
+                <div class="callout-frame"><strong>المصطلحات المعروفة</strong><div id="integratedKnownCount">—</div></div>
+                <div class="callout-frame"><strong>عناصر تحتاج مراجعة</strong><div id="integratedWarningsCount">—</div></div>
+            </div>
+            <label for="dictionaryQuery" style="display:block;margin-bottom:6px;color:#cbd5e1;font-weight:700">البحث في القاموس العربي المتخصص</label>
+            <div class="btn-group" style="margin-bottom:12px">
+                <input id="dictionaryQuery" type="search" placeholder="اكتب مصطلحاً مثل: القيد أو المصروفات الدراسية" style="flex:3;min-width:0;padding:11px;border-radius:8px;border:1px solid #334155;background:#070d19;color:white" />
+                <button class="btn btn-secondary" type="button" onclick="searchIntegratedDictionary()">بحث</button>
+            </div>
+            <pre id="dictionaryResults" class="algo-monitor" style="direction:rtl;text-align:right;max-height:180px">نتائج القاموس ستظهر هنا.</pre>
+            <details style="margin-top:10px"><summary style="cursor:pointer;color:#93c5fd;font-weight:700">عرض التقرير التفصيلي للمحركات</summary>
+                <pre id="integratedAnalysisReport" class="algo-monitor" style="direction:rtl;text-align:right;max-height:360px;margin-top:10px">لم يتم تشغيل التحليل بعد.</pre>
+            </details>
+        </section>
+
         <div class="doc-sheet" id="docSheet">
             <div class="doc-content" id="outputContent"></div>
             <div class="doc-actions">
@@ -152,6 +193,40 @@
 
     <script>
         let currentDocumentIR = [];
+
+        function runIntegratedAnalysis() {
+            const source = document.getElementById('rawInput').value || '';
+            if (!source.trim()) { alert('أدخل النص أو ارفع ملف Word أولاً.'); return; }
+            const report = {};
+            try {
+                if (window.ArabicDocumentAnalyzer) report.document = ArabicDocumentAnalyzer.analyze(source);
+                if (window.DocxUnifiedPipeline) report.unified = DocxUnifiedPipeline.analyzeText(source);
+                if (window.ArabicLanguageEngine) report.language = ArabicLanguageEngine.analyze(source);
+                const language = report.language || (report.unified && report.unified.language);
+                const context = report.unified && report.unified.context;
+                const type = report.document && report.document.classification ? report.document.classification.label : (context && context.intent ? context.intent.label : 'مستند عام');
+                document.getElementById('integratedDocType').textContent = type;
+                document.getElementById('integratedTokenCount').textContent = language ? language.tokenCount : 'غير متاح';
+                document.getElementById('integratedKnownCount').textContent = language ? language.vocabulary.filter(v => v.known).length : 'غير متاح';
+                document.getElementById('integratedWarningsCount').textContent = context ? ((context.warnings || []).length + (context.missingElements || []).length) : (report.document ? report.document.recommendations.length : '—');
+                document.getElementById('integratedAnalysisReport').textContent = JSON.stringify(report, null, 2);
+                logToMonitor('INTEGRATION', 'Unified Arabic Analysis', 'تم تشغيل التحليل الدلالي والسياقي ومحرك اللغة والقاموس.');
+            } catch (error) {
+                document.getElementById('integratedAnalysisReport').textContent = 'تعذر تشغيل أحد المحركات: ' + error.message;
+                logToMonitor('ERROR', 'Integrated Analysis', error.message);
+            }
+        }
+
+        function searchIntegratedDictionary() {
+            const term = document.getElementById('dictionaryQuery').value.trim();
+            const output = document.getElementById('dictionaryResults');
+            if (!term) { output.textContent = 'اكتب كلمة أو مصطلحاً للبحث.'; return; }
+            if (!window.ArabicLanguageEngine) { output.textContent = 'محرك القاموس غير محمل.'; return; }
+            const matches = ArabicLanguageEngine.suggestTerms(term);
+            output.textContent = matches.length ? JSON.stringify(matches, null, 2) : 'لا توجد نتيجة مطابقة. يمكنك إضافة المصطلح لاحقاً إلى arabic-lexicon.js.';
+        }
+
+
 
         function logToMonitor(algo, name, msg) {
             const el = document.getElementById('algoLog');
@@ -186,13 +261,18 @@
 
             // عرض النتيجة المنسقة
             document.getElementById('outputContent').innerHTML = result.html;
+            runIntegratedAnalysis();
 
             // بناء جدول المحتويات الشجري
             const tocUL = document.getElementById('tocUL');
-            if (result.toc.length > 0) {
+            if (tocUL) tocUL.replaceChildren();
+            if (tocUL && result.toc && result.toc.length > 0) {
                 result.toc.forEach(item => {
                     const li = document.createElement('li');
-                    li.innerHTML = `<a href="#${item.anchor}">▪ ${item.title}</a>`;
+                    const link = document.createElement('a');
+                    link.href = '#' + item.anchor;
+                    link.textContent = '▪ ' + item.title;
+                    li.appendChild(link);
                     tocUL.appendChild(li);
                 });
             } else {
