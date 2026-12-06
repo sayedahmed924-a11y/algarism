@@ -4,7 +4,7 @@
  const W='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
  const RULES=[
   {type:'date',label:'تاريخ',re:/^(?:\d{1,4}[\/-]\d{1,2}[\/-]\d{1,4}|\d{1,2}\s+[\p{L}]+\s+\d{4}|\d{4}年\d{1,2}月\d{1,2}日)$/u,align:'center',weight:1.15},
-  {type:'code',label:'كود أو رقم جامعي',re:/^(?=.*\d)[\p{L}\d/_-]{2,}$/u,align:'center',weight:1.0},
+  {type:'code',label:'كود أو رقم جامعي',re:/^(?:(?=.*[\p{L}])[\p{L}\d/_-]{2,}|0\d{4,}|[\d٠-٩۰-۹]{5,}[-/][\d٠-٩۰-۹]+)$/u,align:'center',weight:1.0},
   {type:'money',label:'مبلغ مالي',re:/^(?:[\d٠-٩۰-۹][\d٠-٩۰-۹,.٬٫]*\s*(?:جنيه|جم|egp|le)?|(?:جنيه|جم)\s*[\d٠-٩۰-۹,.٬٫]+)$/iu,align:'left',weight:1.25},
   {type:'number',label:'قيمة رقمية',re:/^[+-]?[\d٠-٩۰-۹۰-۹]+(?:[.,٫][\d٠-٩۰-۹]+)?$/u,align:'center',weight:0.9},
   {type:'name',label:'اسم',re:/^[\p{Script=Arabic}][\p{Script=Arabic} .'-]{2,}$/u,align:'right',weight:1.8}
