@@ -20,4 +20,20 @@ assert.equal(embedding.length, 16);
 const valid = DocEngine.processSafely('عنوان التقرير\n\nهذا نص تجريبي لاختبار محرك تنسيق المستندات.');
 assert.equal(valid.ok, true, valid.error || JSON.stringify(valid.validation));
 assert.equal(valid.validation.valid, true);
+const hostile = {
+  html: '<script>not trusted</script>',
+  toc: [],
+  ir: [
+    { type: 'p', text: '<img src=x onerror=alert(1)>' },
+    { type: 'table', rows: [['<svg onload=alert(1)>', 'عنوان'], ['قيمة', 'بيانات']] }
+  ]
+};
+const safeMarkup = DocEngine.renderSafeHTML(hostile);
+assert.equal(safeMarkup.includes('<script>'), false);
+assert.equal(safeMarkup.includes('<img'), false);
+assert.equal(safeMarkup.includes('<svg'), false);
+assert.equal(safeMarkup.includes('&lt;img'), true);
+assert.equal(safeMarkup.includes('&lt;svg'), true);
+assert.throws(() => DocEngine.renderSafeHTML({ html: '', ir: null, toc: [] }), TypeError);
+
 console.log('DocEngine smoke tests: PASS');
