@@ -70,3 +70,7 @@ jobs:
         run: node tests/docx-profile-formatter.test.js
       - name: Verify DOCX profile formatting preview exists
         run: test -s "docx-profile-format-preview.html"
+      - name: Check DOCX table formatter syntax
+        run: node --check "docx-table-formatter.js"
+      - name: Run DOCX table formatter tests
+        run: node tests/docx-table-formatter.test.js
