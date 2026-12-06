@@ -3,7 +3,7 @@ name: Embed vendor libraries into the standalone HTML
 on:
   push:
     branches:
-      - feature/self-contained-vendor-libraries
+      - main
     paths:
       - "scripts/embed-vendor-libraries.mjs"
       - ".github/workflows/embed-vendor-libraries.yml"
