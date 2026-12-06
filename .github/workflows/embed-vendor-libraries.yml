@@ -1,0 +1,45 @@
+name: Embed vendor libraries into the standalone HTML
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "scripts/embed-vendor-libraries.mjs"
+      - ".github/workflows/embed-vendor-libraries.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  embed-vendor-libraries:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install pinned browser libraries
+        run: npm install --no-save --package-lock=false --ignore-scripts mammoth@1.6.0 docx@8.5.0 jszip@3.10.1
+
+      - name: Embed libraries and verify no external scripts remain
+        run: node scripts/embed-vendor-libraries.mjs
+
+      - name: Commit standalone HTML
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "ai_studio_code - 2026-12-06T190847.400.html"
+          if git diff --cached --quiet; then
+            echo "No generated changes to commit."
+          else
+            git commit -m "Embed Word libraries into standalone HTML"
+            git push origin "HEAD:${{ github.ref_name }}"
+          fi
