@@ -35,7 +35,7 @@
    if(!contextual||typeof contextual.analyzeParagraphs!=='function')throw new Error('محرك الفهم السياقي غير متاح.');
    const context=contextual.analyzeParagraphs(semantic.paragraphs);
    const languageEngine=libraries.ArabicLanguageEngine||root.ArabicLanguageEngine;
-   const language=languageEngine&&typeof languageEngine.analyze==='function'?languageEngine.analyze(semantic.paragraphs.map(p=>p.text).join('\\n')):null;
+   const language=languageEngine&&typeof languageEngine.analyze==='function'?languageEngine.analyze(semantic.paragraphs.map(p=>p.text).join('\n')):null;
    parts.push({part:name,semantic,context,language,tables:table.tables});
   }
   return {version:'1.6.0',parts,partCount:parts.length,
