@@ -3,11 +3,11 @@
  'use strict';
  const W='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
  const RULES=[
-  {type:'date',label:'تاريخ',re:/^(?:\\d{1,4}[\\/-]\\d{1,2}[\\/-]\\d{1,4}|\\d{1,2}\\s+[\\p{L}]+\\s+\\d{4}|\\d{4}年\\d{1,2}月\\d{1,2}日)$/u,align:'center',weight:1.15},
-  {type:'code',label:'كود أو رقم جامعي',re:/^(?=.*\\d)[\\p{L}\\d/_-]{2,}$/u,align:'center',weight:1.0},
-  {type:'money',label:'مبلغ مالي',re:/^(?:[\\d٠-٩۰-۹][\\d٠-٩۰-۹,.٬٫]*\\s*(?:جنيه|جم|egp|le)?|(?:جنيه|جم)\\s*[\\d٠-٩۰-۹,.٬٫]+)$/iu,align:'left',weight:1.25},
-  {type:'number',label:'قيمة رقمية',re:/^[+-]?[\\d٠-٩۰-۹۰-۹]+(?:[.,٫][\\d٠-٩۰-۹]+)?$/u,align:'center',weight:0.9},
-  {type:'name',label:'اسم',re:/^[\\p{Script=Arabic}][\\p{Script=Arabic} .'-]{2,}$/u,align:'right',weight:1.8}
+  {type:'date',label:'تاريخ',re:/^(?:\d{1,4}[\/-]\d{1,2}[\/-]\d{1,4}|\d{1,2}\s+[\p{L}]+\s+\d{4}|\d{4}年\d{1,2}月\d{1,2}日)$/u,align:'center',weight:1.15},
+  {type:'code',label:'كود أو رقم جامعي',re:/^(?=.*\d)[\p{L}\d/_-]{2,}$/u,align:'center',weight:1.0},
+  {type:'money',label:'مبلغ مالي',re:/^(?:[\d٠-٩۰-۹][\d٠-٩۰-۹,.٬٫]*\s*(?:جنيه|جم|egp|le)?|(?:جنيه|جم)\s*[\d٠-٩۰-۹,.٬٫]+)$/iu,align:'left',weight:1.25},
+  {type:'number',label:'قيمة رقمية',re:/^[+-]?[\d٠-٩۰-۹۰-۹]+(?:[.,٫][\d٠-٩۰-۹]+)?$/u,align:'center',weight:0.9},
+  {type:'name',label:'اسم',re:/^[\p{Script=Arabic}][\p{Script=Arabic} .'-]{2,}$/u,align:'right',weight:1.8}
  ];
  function assert(v,m){if(!v)throw new Error(m);}
  function kids(n,name){return Array.from(n.childNodes||[]).filter(x=>x.nodeType===1&&x.namespaceURI===W&&x.localName===name);}
@@ -57,7 +57,7 @@
  async function formatArrayBuffer(buffer,libraries,options){
   assert(buffer instanceof ArrayBuffer||ArrayBuffer.isView(buffer),'يجب تمرير ملف DOCX بصيغة ArrayBuffer.');
   assert(libraries&&libraries.JSZip&&typeof libraries.JSZip.loadAsync==='function','مكتبة JSZip مطلوبة.');
-  const zip=await libraries.JSZip.loadAsync(buffer),names=Object.keys(zip.files).filter(n=>!zip.files[n].dir&&/^word\\/(document|header\\d*|footer\\d*)\\.xml$/i.test(n));
+  const zip=await libraries.JSZip.loadAsync(buffer),names=Object.keys(zip.files).filter(n=>!zip.files[n].dir&&/^word\/(document|header\d*|footer\d*)\.xml$/i.test(n));
   assert(names.includes('word/document.xml'),'الملف لا يحتوي على word/document.xml.');
   const summary={parts:[],tableCount:0,formattedCells:0,skippedTables:0,tables:[]};
   for(const name of names){const result=applyXml(await zip.file(name).async('string'),libraries,options);zip.file(name,result.xml);summary.parts.push(name);summary.tableCount+=result.analysis.tableCount;summary.formattedCells+=result.formattedCells;summary.skippedTables+=result.skippedTables;summary.tables.push(...result.analysis.tables.map(t=>Object.assign({part:name},t)));}
