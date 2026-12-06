@@ -18,6 +18,6 @@ assert.equal(result.classification.type, 'official_letter');
 assert.equal(result.headingCount >= 2, true);
 assert.equal(result.dates[0].value, '06/12/2026');
 assert.equal(result.paragraphCount, 1);
-assert.equal(Analyzer.classify('محضر اجتماع وجدول الأعمال والحاضرون').type, 'meeting_minutes');
+assert.equal(Analyzer.classify('محضر اجتماع وجدول الأعمال والحاضرون').type, 'meeting_minutes');\nassert.equal(Analyzer.classify('قرار إداري بناءً على اللائحة').type, 'administrative_decision');\nassert.equal(Analyzer.classify('المعدل التراكمي والمقررات والحالة الدراسية').type, 'academic_statement');
 assert.throws(() => Analyzer.analyze(null), TypeError);
 console.log('Arabic Document Analyzer tests: PASS');
