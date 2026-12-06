@@ -79,6 +79,7 @@
   }
 
   function formatStylesXml(xml, env, options) {
+    assert(env && env.DOMParser && env.XMLSerializer, 'واجهات XML DOM غير متاحة.');
     const doc = parseXml(xml, env.DOMParser);
     const styles = Array.from(doc.getElementsByTagNameNS(W, 'style'));
     const normal = styles.find(style => style.getAttributeNS(W, 'styleId') === 'Normal');
