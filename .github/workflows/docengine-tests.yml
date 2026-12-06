@@ -20,5 +20,9 @@ jobs:
         run: node --check "doc-engine.js"
       - name: Run smoke tests
         run: node tests/smoke.test.js
-      - name: Run Arabic analyzer tests
+      - name: Check Arabic layout engine syntax
+        run: node --check "arabic-layout-engine.js"
+      - name: Run Arabic analyzer and layout tests
         run: node tests/arabic-analyzer.test.js
+      - name: Run layout regression tests
+        run: node tests/arabic-layout-engine.test.js
