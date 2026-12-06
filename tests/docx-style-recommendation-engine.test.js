@@ -18,4 +18,5 @@ assert.equal(r.paragraphStyles[2].reviewRequired,true);
 assert.equal(r.tables[0].headerStyle,'detected_header');
 assert.equal(E.listProfiles().length,6);
 assert.equal(E.chooseProfile({classification:{type:'financial'}}),'financial_statement');
+assert.equal(E.chooseProfile({paragraphs:[{text:'المصروفات الدراسية والمبلغ المدفوع'}]}),'financial_statement');
 console.log('DOCX style recommendation tests: PASS');
