@@ -15,8 +15,10 @@
   const contextual=(injected||root).HumanContextEngine;
   if(!contextual||typeof contextual.analyzeParagraphs!=='function')throw new Error('محرك الفهم السياقي غير متاح.');
   const context=contextual.analyzeParagraphs(semantic.paragraphs);
-  return {version:'1.5.0',semantic,context,sourcePreserved:semantic.sourcePreserved===true&&context.sourcePreserved===true,readOnly:true,
-   pipeline:['semantic-paragraph-analysis','contextual-intent-inference','discourse-role-analysis','fact-and-reference-extraction'],warnings:context.warnings};
+  const languageEngine=(injected||root).ArabicLanguageEngine;
+  const language=languageEngine&&typeof languageEngine.analyze==='function'?languageEngine.analyze(text):null;
+  return {version:'1.6.0',semantic,context,language,sourcePreserved:semantic.sourcePreserved===true&&context.sourcePreserved===true&&(!language||language.sourcePreserved===true),readOnly:true,
+   pipeline:['semantic-paragraph-analysis','contextual-intent-inference','discourse-role-analysis','fact-and-reference-extraction','arabic-tokenization','arabic-lexicon-matching'],warnings:context.warnings};
  }
  async function analyzeArrayBuffer(buffer,libraries){
   if(!(buffer instanceof ArrayBuffer)&&!ArrayBuffer.isView(buffer))throw new Error('يجب تمرير ملف DOCX بصيغة ArrayBuffer.');
@@ -32,13 +34,15 @@
    const contextual=engines.HumanContextEngine;
    if(!contextual||typeof contextual.analyzeParagraphs!=='function')throw new Error('محرك الفهم السياقي غير متاح.');
    const context=contextual.analyzeParagraphs(semantic.paragraphs);
-   parts.push({part:name,semantic,context,tables:table.tables});
+   const languageEngine=libraries.ArabicLanguageEngine||root.ArabicLanguageEngine;
+   const language=languageEngine&&typeof languageEngine.analyze==='function'?languageEngine.analyze(semantic.paragraphs.map(p=>p.text).join('\\n')):null;
+   parts.push({part:name,semantic,context,language,tables:table.tables});
   }
-  return {version:'1.5.0',parts,partCount:parts.length,
+  return {version:'1.6.0',parts,partCount:parts.length,
    paragraphCount:parts.reduce((n,p)=>n+p.semantic.paragraphCount,0),
    tableCount:parts.reduce((n,p)=>n+p.tables.length,0),
    sourcePreserved:true,readOnly:true,
-   pipeline:['semantic-paragraph-analysis','contextual-intent-inference','discourse-role-analysis','fact-and-reference-extraction','table-classification','docx-structure-inventory'],
+   pipeline:['semantic-paragraph-analysis','contextual-intent-inference','discourse-role-analysis','fact-and-reference-extraction','arabic-tokenization','arabic-lexicon-matching','table-classification','docx-structure-inventory'],
    warning:'التصنيفات تقديرية قائمة على قواعد؛ لا يوجد OCR أو فهم بصري للصور والأختام والتوقيعات.'};
  }
  async function formatArrayBuffer(buffer,libraries,options){
@@ -69,6 +73,6 @@
   if(!engine||typeof engine.recommend!=='function')throw new Error('محرك اقتراح التصميم غير متاح.');
   return engine.recommend(semanticReport,tableReport,options||{});
  }
- const api={version:'1.5.0',analyzeText,analyzeArrayBuffer,formatArrayBuffer,recommendStyles,formatWithProfile,formatTables,formatTableLayout};
+ const api={version:'1.6.0',analyzeText,analyzeArrayBuffer,formatArrayBuffer,recommendStyles,formatWithProfile,formatTables,formatTableLayout};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.DocxUnifiedPipeline=api;
 })(typeof window!=='undefined'?window:this);
