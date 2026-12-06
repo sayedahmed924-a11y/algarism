@@ -30,14 +30,22 @@
   function localChildren(parent, namespace, local) {
     return Array.from(parent.childNodes).filter(n => n.nodeType === 1 && n.namespaceURI === namespace && n.localName === local);
   }
-  function ensure(parent, namespace, qname) {
+  function ensure(parent, namespace, qname, insertFirst) {
     const local = qname.split(':').pop();
     let node = localChildren(parent, namespace, local)[0];
     if (!node) {
       node = parent.ownerDocument.createElementNS(namespace, qname);
-      parent.appendChild(node);
+      if (insertFirst && parent.firstChild) parent.insertBefore(node, parent.firstChild);
+      else parent.appendChild(node);
     }
     return node;
+  }
+  function insertAfter(parent, node, anchor) {
+    if (anchor && anchor.parentNode === parent) {
+      if (anchor.nextSibling) parent.insertBefore(node, anchor.nextSibling);
+      else parent.appendChild(node);
+    } else if (parent.firstChild) parent.insertBefore(node, parent.firstChild);
+    else parent.appendChild(node);
   }
   function setW(node, key, value) { node.setAttributeNS(W, 'w:' + key, value); }
 
@@ -91,18 +99,20 @@
       if (!localChildren(pPr, W, 'keepNext').length) {
         const keep = doc.createElementNS(W, 'w:keepNext');
         setW(keep, 'val', '1');
-        pPr.appendChild(keep);
+        const styleNode = localChildren(pPr, W, 'pStyle')[0];
+        insertAfter(pPr, keep, styleNode);
       }
       headingKeepNext++;
     });
 
     if (opts.enableRtlTables !== false) {
       tables.forEach(table => {
-        const tblPr = localChildren(table, W, 'tblPr')[0] || ensure(table, W, 'w:tblPr');
+        const tblPr = localChildren(table, W, 'tblPr')[0] || ensure(table, W, 'w:tblPr', true);
         if (!localChildren(tblPr, W, 'bidiVisual').length) {
           const bidi = doc.createElementNS(W, 'w:bidiVisual');
           setW(bidi, 'val', '1');
-          tblPr.appendChild(bidi);
+          const anchors = ['tblStyle', 'tblpPr', 'tblOverlap'].map(name => localChildren(tblPr, W, name)[0]).filter(Boolean);
+          insertAfter(tblPr, bidi, anchors.length ? anchors[anchors.length - 1] : null);
         }
         rtlTables++;
       });
