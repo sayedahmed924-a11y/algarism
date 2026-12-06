@@ -66,7 +66,7 @@
   enriched.forEach((p,i)=>{
    if(/(?:هذا القرار|ذلك القرار|المذكور أعلاه|المشار إليه|المرفق|السابق|بشأنه|بموجبه)/.test(norm(p.text))){
     let anchor=null;for(let j=i-1;j>=0;j--)if(enriched[j].role==='decision'||enriched[j].semanticType==='subject'||enriched[j].semanticType==='recipient'){anchor={index:enriched[j].index,text:enriched[j].text};break;}
-    refs.push({paragraphIndex:p.index,referenceText:p.text,possibleAnchor:anchor,confidence:anchor?.index?.length?.1:.35,needsReview:!anchor});
+    refs.push({paragraphIndex:p.index,referenceText:p.text,possibleAnchor:anchor,confidence:anchor?0.7:0.35,needsReview:!anchor});
    }
   });
   const missing=[];
