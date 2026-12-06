@@ -1,0 +1,22 @@
+const assert=require('node:assert/strict');
+const Engine=require('../docx-semantic-document-engine.js');
+assert.equal(Engine.version,'1.0.0');
+assert.equal(Engine.classifyParagraph('السيد الأستاذ الدكتور/ عميد الكلية').type,'recipient');
+assert.equal(Engine.classifyParagraph('الموضوع: طلب إفادة').type,'subject');
+assert.equal(Engine.classifyParagraph('التاريخ: ٦/١٢/٢٠٢٦').type,'date');
+assert.equal(Engine.classifyParagraph('وتفضلوا بقبول فائق الاحترام').type,'signature');
+assert.equal(Engine.classifyParagraph('١- مراجعة المستندات').type,'numbered_item');
+assert.equal(Engine.classifyParagraph('المرفقات: صورة من القرار').type,'attachment');
+const source='جامعة القاهرة\nكلية الهندسة\nالسيد الأستاذ/ مدير الإدارة\nتحية طيبة وبعد،،\nالموضوع: طلب إفادة\nيرجى التكرم بمراجعة الطلب المرفق واتخاذ اللازم.\nوتفضلوا بقبول فائق الاحترام\nمدير الإدارة';
+const report=Engine.analyzeText(source);
+assert.equal(report.sourcePreserved,true);
+assert.equal(report.paragraphCount,8);
+assert.ok(report.counts.recipient>=1);
+assert.ok(report.important.some(p=>p.type==='subject'));
+assert.equal(report.paragraphs.map(p=>p.text).join('\n'),source);
+assert.throws(()=>Engine.analyzeXml('<w:document/>',{}),/DOMParser/);
+(async()=>{
+ await assert.rejects(Engine.analyzeArrayBuffer('bad',{}),/ArrayBuffer/);
+ await assert.rejects(Engine.analyzeArrayBuffer(new ArrayBuffer(4),{}),/JSZip/);
+ console.log('DOCX Semantic Document Engine tests: PASS');
+})().catch(error=>{console.error(error);process.exitCode=1;});
