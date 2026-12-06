@@ -94,3 +94,6 @@ jobs:
         run: node tests/arabic-language-engine.test.js
       - name: Verify Arabic lexicon exists
         run: test -s "arabic-lexicon.js"
+      - name: Verify Arabic language preview exists
+        run: test -s "arabic-language-preview.html"
+
