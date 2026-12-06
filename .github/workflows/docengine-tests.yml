@@ -19,4 +19,4 @@ jobs:
       - name: Syntax check
         run: node --check "doc-engine.js"
       - name: Run smoke tests
-        run: node tests/smoke.test.js
+        run: node tests/smoke.test.js\n      - name: Run Arabic analyzer tests\n        run: node tests/arabic-analyzer.test.js
