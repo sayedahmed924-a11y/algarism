@@ -26,3 +26,7 @@ jobs:
         run: node tests/arabic-analyzer.test.js
       - name: Run layout regression tests
         run: node tests/arabic-layout-engine.test.js
+      - name: Check Arabic DOCX formatter syntax
+        run: node --check "arabic-docx-formatter.js"
+      - name: Run Arabic DOCX formatter tests
+        run: node tests/arabic-docx-formatter.test.js
