@@ -3244,10 +3244,16 @@
 
         <div class="algo-monitor" id="algoLog">> مرحباً. مكتبة DocEngine جاهزة لاستقبال البيانات...</div>
 
+        <section id="runtimeHealth" class="card" role="status" aria-live="polite" style="margin-top:12px;padding:12px;border:1px solid #334155">
+            <strong style="display:block;margin-bottom:8px">حالة التشغيل والمكتبات</strong>
+            <div id="runtimeHealthDetails" style="font-size:13px;line-height:1.9">جارٍ فحص المحركات والمكتبات...</div>
+            <small style="display:block;color:#94a3b8;margin-top:6px">محركات التحليل النصي مدمجة داخل الصفحة. وظائف استيراد وتصدير Word تحتاج مكتباتها الخارجية؛ لا تعتبر الصفحة مستقلة عن الإنترنت بعد.</small>
+        </section>
+
         <div class="card">
             <div class="file-upload-zone" onclick="document.getElementById('wordUpload').click()">
                 <label class="file-upload-label">📂 اضغط هنا لرفع ملف Word (.docx) ومعالجته بمكتبة DocEngine</label>
-                <input type="file" id="wordUpload" accept=".docx" onchange="handleWordUpload(event)">
+                <input type="file" id="wordUpload" accept=".docx" onchange="handleWordUpload(event)" aria-label="رفع ملف Word">
             </div>
             <textarea id="rawInput" placeholder="أو الصق النص هنا ليتم معالجته وفهمه دلالياً وترتيبه طوبولوجياً وتسطيره عبر مكتبة DocEngine..."></textarea>
             <div class="btn-group">
@@ -3281,7 +3287,7 @@
             <div class="doc-content" id="outputContent"></div>
             <div class="doc-actions">
                 <button class="btn btn-secondary" onclick="window.print()">🖨️ طباعة / حفظ كـ PDF</button>
-                <button class="btn btn-success" onclick="exportToWordDocx()">💾 تصدير كملف Word رسمي (.docx)</button>
+                <button class="btn btn-success" id="exportWordButton" onclick="exportToWordDocx()">💾 تصدير كملف Word رسمي (.docx)</button>
             </div>
         </div>
     </div>
@@ -3331,6 +3337,10 @@
 
         // قراءة ملف Word واستخراج محتواه
         async function handleWordUpload(e) {
+            if (!window.mammoth || typeof window.mammoth.extractRawText !== 'function') {
+                alert('مكتبة قراءة Word غير متاحة. اتصل بالإنترنت ثم أعد تحميل الصفحة.');
+                return;
+            }
             const file = e.target.files[0];
             if (!file) return;
             try {
@@ -3382,6 +3392,10 @@
 
         // تصدير ملف DOCX رسمي حقيقي
         async function exportToWordDocx() {
+            if (!window.docx || !window.docx.Packer) {
+                alert('مكتبة إنشاء Word غير متاحة. اتصل بالإنترنت ثم أعد تحميل الصفحة.');
+                return;
+            }
             if (!currentDocumentIR.length) { alert("قم بتنسيق المستند أولاً!"); return; }
 
             const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, BorderStyle, HeadingLevel, AlignmentType } = docx;
@@ -3483,6 +3497,37 @@
             a.click();
             logToMonitor("IO", "Word Export", "تم تنزيل ملف DOCX بنجاح.");
         }
+    </script>
+    <script>
+    (function () {
+        'use strict';
+        function updateRuntimeHealth() {
+            const items = [
+                { label: 'محركات التحليل العربي', ok: !!(window.ArabicDocumentAnalyzer && window.ArabicLanguageEngine && window.DocxUnifiedPipeline) },
+                { label: 'قراءة ملفات Word (Mammoth)', ok: !!(window.mammoth && typeof window.mammoth.extractRawText === 'function') },
+                { label: 'إنشاء ملفات Word (docx)', ok: !!(window.docx && window.docx.Packer) },
+                { label: 'معالجة بنية DOCX (JSZip)', ok: !!(window.JSZip && typeof window.JSZip.loadAsync === 'function') }
+            ];
+            const target = document.getElementById('runtimeHealthDetails');
+            if (!target) return;
+            target.innerHTML = items.map(function (item) {
+                return '<div><span style="color:' + (item.ok ? '#34d399' : '#fbbf24') + '">' +
+                    (item.ok ? '● جاهز' : '● غير متاح') + '</span> — ' + item.label + '</div>';
+            }).join('');
+            const upload = document.getElementById('wordUpload');
+            const exportButton = document.getElementById('exportWordButton');
+            if (upload) upload.disabled = !items[1].ok;
+            if (exportButton) {
+                exportButton.disabled = !items[2].ok;
+                exportButton.title = items[2].ok ? 'تصدير ملف Word' : 'يلزم تحميل مكتبة docx من الإنترنت';
+            }
+        }
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', updateRuntimeHealth, { once: true });
+        } else {
+            updateRuntimeHealth();
+        }
+    })();
     </script>
 </body>
 </html>
