@@ -26,7 +26,7 @@
     const source = String(text || '');
     const normalized = normalize(source);
     const scores = TYPES.map(item => {
-      const hits = item.patterns.filter(pattern => pattern.test(normalized)).length;
+      const hits = item.patterns.filter(pattern => pattern.test(source)).length;
       return { type: item.type, label: item.label, hits, confidence: Math.min(1, hits / Math.max(2, item.patterns.length)) };
     }).sort((a, b) => b.hits - a.hits);
     const winner = scores[0];
