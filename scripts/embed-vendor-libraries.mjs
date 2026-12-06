@@ -29,7 +29,7 @@ for (const lib of libraries) {
   if (!source) throw new Error(`Empty vendor bundle: ${lib.name}`);
 
   // Prevent a literal closing script tag inside a vendor string from ending the HTML block.
-  const safeSource = source.replace(/<\\/script/gi, "<\\\\/script");
+    const safeSource = source.split("</script").join("<" + String.fromCharCode(92) + "/script");
   const embedded = `<!-- Embedded vendor library: ${lib.name} -->\n<script>\n${safeSource}\n</script>`;
   html = html.replace(marker, embedded);
 }
