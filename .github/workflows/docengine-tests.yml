@@ -38,3 +38,5 @@ jobs:
         run: node --check "docx-intelligence-engine.js"
       - name: Run DOCX intelligence engine tests
         run: node tests/docx-intelligence-engine.test.js
+      - name: Verify DOCX intelligence preview exists
+        run: test -s "docx-intelligence-preview.html"
