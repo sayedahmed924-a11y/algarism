@@ -26,12 +26,12 @@
  function countHits(text,terms){const n=norm(text);return terms.reduce((a,t)=>a+(n.includes(norm(t))?1:0),0);}
  function sentenceRole(text,previous){
   const n=norm(text),scores=[];
-  Object.keys(ROLE_TERMS).forEach(k=>{const hits=countHits(n,ROLE_TERMS[k]);if(hits)scores.push({role:k,score:hits,signals:ROLE_TERMS[k].filter(t=>n.includes(norm(t)))});});
+  Object.keys(ROLE_TERMS).forEach(k=>{const hits=countHits(n,ROLE_TERMS[k]);if(hits)const matched=ROLE_TERMS[k].filter(t=>n.includes(norm(t)));scores.push({role:k,score:hits,specificity:matched.reduce((sum,t)=>sum+norm(t).length,0),signals:matched});});
   if(/[؟?]\s*$/.test(text))scores.push({role:'question',score:2,signals:['question_mark']});
   if(/^(?:[٠-٩0-9]+[.)、-]|[-•▪])/.test(text.trim()))scores.push({role:'list',score:2,signals:['list_marker']});
   if(/(?:وتفضلوا بقبول|مع خالص التقدير|التوقيع|يعتمد|رئيس القسم|عميد الكلية)/.test(n))scores.push({role:'signature',score:3,signals:['closing_or_approval']});
   if(text.trim().length<75&&/[:：]$/.test(text.trim()))scores.push({role:'heading',score:1,signals:['short_label']});
-  scores.sort((a,b)=>b.score-a.score);
+  scores.sort((a,b)=>b.score-a.score||(b.specificity||0)-(a.specificity||0));
   if(scores.length)return {role:scores[0].role,label:LABELS[scores[0].role]||'عنصر',confidence:Math.min(.98,.55+scores[0].score*.12),signals:scores[0].signals};
   if(previous&&previous.role==='reason')return {role:'context',label:LABELS.context,confidence:.58,signals:['follows_reason']};
   return {role:'body',label:LABELS.body,confidence:.42,signals:['default_body']};
