@@ -64,3 +64,9 @@ jobs:
         run: node tests/docx-style-recommendation-engine.test.js
       - name: Verify style recommendation preview exists
         run: test -s "docx-style-recommendation-preview.html"
+      - name: Check DOCX profile formatter syntax
+        run: node --check "docx-profile-formatter.js"
+      - name: Run DOCX profile formatter tests
+        run: node tests/docx-profile-formatter.test.js
+      - name: Verify DOCX profile formatting preview exists
+        run: test -s "docx-profile-format-preview.html"
