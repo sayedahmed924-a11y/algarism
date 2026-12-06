@@ -23403,7 +23403,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         <section id="runtimeHealth" class="card" role="status" aria-live="polite" style="margin-top:12px;padding:12px;border:1px solid #334155">
             <strong style="display:block;margin-bottom:8px">حالة التشغيل والمكتبات</strong>
             <div id="runtimeHealthDetails" style="font-size:13px;line-height:1.9">جارٍ فحص المحركات والمكتبات...</div>
-            <small style="display:block;color:#94a3b8;margin-top:6px">محركات التحليل النصي مدمجة داخل الصفحة. وظائف استيراد وتصدير Word تحتاج مكتباتها الخارجية؛ لا تعتبر الصفحة مستقلة عن الإنترنت بعد.</small>
+            <small style="display:block;color:#94a3b8;margin-top:6px">محركات التحليل ومكتبات Word الثلاث مدمجة داخل هذا الملف؛ لا تحتاج الصفحة إلى تحميل مكتبات من الإنترنت.</small>
         </section>
 
         <div class="card">
@@ -23675,7 +23675,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
             if (upload) upload.disabled = !items[1].ok;
             if (exportButton) {
                 exportButton.disabled = !items[2].ok;
-                exportButton.title = items[2].ok ? 'تصدير ملف Word' : 'يلزم تحميل مكتبة docx من الإنترنت';
+                exportButton.title = items[2].ok ? 'تصدير ملف Word' : 'مكتبة docx غير متاحة في هذه الجلسة';
             }
         }
         if (document.readyState === 'loading') {
