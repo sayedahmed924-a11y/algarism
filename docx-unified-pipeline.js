@@ -48,6 +48,11 @@
   if(!engine||typeof engine.formatArrayBuffer!=='function')throw new Error('محرك تنسيق الجداول غير متاح.');
   return engine.formatArrayBuffer(buffer,libraries,options||{});
  }
+ async function formatTableLayout(buffer,libraries,options){
+  const engine=(libraries&&libraries.DocxTableLayoutEngine)||root.DocxTableLayoutEngine;
+  if(!engine||typeof engine.formatArrayBuffer!=='function')throw new Error('محرك تخطيط أعمدة الجداول غير متاح.');
+  return engine.formatArrayBuffer(buffer,libraries,options||{});
+ }
  async function formatWithProfile(buffer,libraries,options){
   const engine=(libraries&&libraries.DocxProfileFormatter)||root.DocxProfileFormatter;
   if(!engine||typeof engine.formatArrayBuffer!=='function')throw new Error('محرك تطبيق التنسيق غير متاح.');
@@ -58,6 +63,6 @@
   if(!engine||typeof engine.recommend!=='function')throw new Error('محرك اقتراح التصميم غير متاح.');
   return engine.recommend(semanticReport,tableReport,options||{});
  }
- const api={version:'1.3.0',analyzeText,analyzeArrayBuffer,formatArrayBuffer,recommendStyles,formatWithProfile,formatTables};
+ const api={version:'1.4.0',analyzeText,analyzeArrayBuffer,formatArrayBuffer,recommendStyles,formatWithProfile,formatTables,formatTableLayout};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.DocxUnifiedPipeline=api;
 })(typeof window!=='undefined'?window:this);
