@@ -50,3 +50,22 @@ node tests/arabic-analyzer.test.js
 
 ## واجهة تجريبية مستقلة
 افتح `analyzer-preview.html` في المتصفح لتجربة محلل المستندات العربية. الواجهة تستخدم `arabic-document-analyzer.js` محلياً، ولا تعتمد على CDN ولا ترسل النص إلى خادم. هذه واجهة إضافية مستقلة ولا تستبدل صفحة المشروع الحالية.
+
+
+## الإضافة: إنشاء مستند Word فعلي بالتنسيق العربي
+- `arabic-docx-formatter.js`: طبقة مستقلة تستخدم مكتبة `docx` التي يمررها التطبيق لإنشاء مستند DOCX حقيقي وفق تحليل المستند والقالب المقترح.
+- يحافظ على ترتيب الأسطر ومحتواها كما ورد في النص المدخل، ويطبق التنسيق على الفقرات والعناوين دون إعادة صياغة النص أو حذف معلوماته.
+- `word-format-preview.html`: واجهة عربية مستقلة لرفع DOCX واستخراج نصه، أو لصق النص، ثم تحليل القالب ومعاينته وتصدير ملف Word جديد.
+- `tests/arabic-docx-formatter.test.js`: اختبارات لإنشاء بنية DOCX والتحقق من المحافظة على النص.
+- تعتمد واجهة التجربة حاليًا على Mammoth و docx من CDN؛ لذلك ليست Offline بالكامل. يمكن لاحقًا إضافة نسخ محلية مرخصة من المكتبتين دون حذف الواجهة الحالية.
+
+### الاستخدام البرمجي
+```js
+const output = await ArabicDocxFormatter.toBlob(sourceText, {}, {
+  docx,
+  analyzer: ArabicDocumentAnalyzer,
+  layout: ArabicLayoutEngine
+});
+// output.blob هو ملف DOCX الناتج
+// output.sourcePreserved يوضح أن النص المصدر لم يُعدّل
+```
