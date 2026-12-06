@@ -17,11 +17,12 @@
  function chooseProfile(report){
   const c=(report&&report.classification)||report||{}, t=String(c.type||c.category||'').toLowerCase();
   const text=String(c.label||c.name||'');
-  if(/decision|قرار|administrative/.test(t+' '+text))return 'administrative_decision';
-  if(/financial|مالي|مصروف|حساب/.test(t+' '+text))return 'financial_statement';
-  if(/academic|اكاديمي|أكاديمي|كشف|درجات/.test(t+' '+text))return 'academic_report';
-  if(/meeting|محضر|اجتماع/.test(t+' '+text))return 'meeting_minutes';
-  if(/letter|خطاب|مكاتبة/.test(t+' '+text))return 'official_letter';
+  const corpus=[text,...((report&&Array.isArray(report.paragraphs))?report.paragraphs.map(p=>p.text||''):[])].join(' ').toLowerCase();
+  if(/decision|قرار|administrative|يقرر|بناء على/.test(t+' '+corpus))return 'administrative_decision';
+  if(/financial|مالي|مصروف|حساب|المبلغ|الرسوم|المدفوع|المتبقي/.test(t+' '+corpus))return 'financial_statement';
+  if(/academic|اكاديمي|أكاديمي|كشف|درجات|الطالب|المقرر|الساعات المعتمدة/.test(t+' '+corpus))return 'academic_report';
+  if(/meeting|محضر|اجتماع|الحاضرون|جدول الاعمال/.test(t+' '+corpus))return 'meeting_minutes';
+  if(/letter|خطاب|مكاتبة|السيد|تحية طيبة|الموضوع/.test(t+' '+corpus))return 'official_letter';
   return 'general';
  }
  function recommend(semanticReport, tableReport, options){
