@@ -74,3 +74,10 @@ jobs:
         run: node --check "docx-table-formatter.js"
       - name: Run DOCX table formatter tests
         run: node tests/docx-table-formatter.test.js
+
+      - name: Check DOCX table layout engine syntax
+        run: node --check "docx-table-layout-engine.js"
+      - name: Run DOCX table layout engine tests
+        run: node tests/docx-table-layout-engine.test.js
+      - name: Verify DOCX table layout preview exists
+        run: test -s "docx-table-layout-preview.html"
