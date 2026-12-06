@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>مسار المعالجة الموحد للمستندات</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:18px;background:#f3f5f8;color:#182235;font:15px Tahoma,Arial}.wrap{max-width:1000px;margin:auto}.panel{background:#fff;border:1px solid #e0e6ef;border-radius:15px;padding:17px;margin:12px 0}textarea{width:100%;min-height:170px;padding:12px;border:1px solid #cbd5e1;border-radius:9px;font:15px Tahoma;line-height:1.8}button{background:#173b66;color:white;border:0;border-radius:9px;padding:12px 17px;margin:7px 0}input{max-width:100%}.row{display:flex;gap:9px;flex-wrap:wrap}.pill{background:#eaf0f7;border-radius:8px;padding:9px}.item{border-bottom:1px solid #edf0f4;padding:10px 0}.muted{color:#69778c;font-size:12px;line-height:1.7}
+</style></head><body><main class="wrap"><h1>مسار المعالجة الموحد للمستندات العربية</h1>
+<section class="panel"><p>يجمع تحليل الفقرات وتصنيف الجداول وجرد بنية DOCX في تقرير واحد. التحليل للقراءة فقط ولا يغير الملف.</p>
+<textarea id="text" placeholder="الصق نص المستند هنا لتحليل الفقرات..."></textarea><button id="analyzeText">تحليل النص</button>
+<hr><input id="file" type="file" accept=".docx"><button id="analyzeFile">تحليل ملف Word</button>
+<div class="muted">تحتاج نسخة المتصفح إلى JSZip. لا يرفع الملف إلى خادم. لا يتضمن المسار OCR أو كشفًا بصريًا للأختام.</div></section>
+<section class="panel"><div id="summary">جاهز للتحليل.</div><div id="details"></div></section></main>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="docx-semantic-document-engine.js"></script><script src="docx-table-intelligence.js"></script><script src="docx-unified-pipeline.js"></script>
+<script>
+const $=id=>document.getElementById(id), esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function render(r){$('summary').innerHTML='<div class="row"><span class="pill">الفقرات: '+(r.paragraphCount||r.semantic.paragraphCount)+'</span><span class="pill">الجداول: '+(r.tableCount||0)+'</span><span class="pill">قراءة فقط</span></div>';let items=[];if(r.semantic)items=r.semantic.paragraphs.map(p=>({label:p.label,text:p.text}));else (r.parts||[]).forEach(part=>{part.semantic.paragraphs.forEach(p=>items.push({label:p.label,text:p.text}));part.tables.forEach(t=>items.push({label:t.label,text:'جدول '+t.index+' — '+t.rowCount+' صفوف، '+t.columnCount+' أعمدة'}));});$('details').innerHTML=items.map(x=>'<div class="item"><b>'+esc(x.label)+'</b><div>'+esc(x.text)+'</div></div>').join('')||'لا توجد عناصر.';}
+$('analyzeText').onclick=()=>{try{render(DocxUnifiedPipeline.analyzeText($('text').value,{DocxSemanticDocumentEngine,DocxTableIntelligence,DocxIntelligenceEngine:{}}));}catch(e){alert(e.message);}};
+$('analyzeFile').onclick=async()=>{const f=$('file').files[0];if(!f){alert('اختر ملف DOCX أولاً.');return;}try{const r=await DocxUnifiedPipeline.analyzeArrayBuffer(await f.arrayBuffer(),{JSZip,DOMParser,DocxSemanticDocumentEngine,DocxTableIntelligence,DocxIntelligenceEngine:{}});render(r);}catch(e){alert(e.message);}};
+</script></body></html>
