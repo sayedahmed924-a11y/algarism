@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#14243a"><title>Algarism | الحفاظ على بنية Word</title>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="docx-structure-preserver.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f9;color:#1e293b;font:16px/1.8 Tahoma,Arial}
+header{background:#14243a;color:#fff;padding:22px max(18px,calc((100% - 850px)/2))}
+header h1{margin:0;font-size:23px}header p{margin:5px 0;color:#dbeafe}
+main{max-width:850px;margin:24px auto;padding:0 15px}.panel{background:white;border:1px solid #dbe3ed;border-radius:14px;padding:20px;box-shadow:0 5px 20px #152b4510}
+h2{font-size:18px;margin:0 0 12px}input{display:block;margin:12px 0;max-width:100%}
+label{display:block;margin-top:12px}select{padding:9px;border:1px solid #cbd5e1;border-radius:8px;min-width:180px}
+button{border:0;border-radius:9px;padding:12px 18px;background:#245a91;color:#fff;font-weight:bold;margin-top:16px}
+button:disabled{opacity:.55}#status{margin-top:16px;padding:12px;border-radius:8px;background:#eff6ff;color:#1e40af;font-size:14px}
+small{color:#64748b}.warning{background:#fff7ed!important;color:#9a3412!important}
+</style></head>
+<body>
+<header><h1>Algarism — تنسيق Word مع الحفاظ على البنية</h1><p>تعديل اتجاه الكتابة والخط داخل ملف DOCX الأصلي دون تحويله إلى نص جديد.</p></header>
+<main><section class="panel">
+<h2>اختر ملف Word</h2>
+<p>هذه الأداة تعمل على نسخة من الملف الذي تختاره، وتُبقي الجداول والصور والرسومات والروابط والترويسات والتذييلات وأجزاء المستند الأخرى داخل حزمة Word.</p>
+<input id="file" type="file" accept=".docx">
+<label for="font">الخط العربي</label>
+<select id="font"><option>Tahoma</option><option>Arial</option><option>Traditional Arabic</option><option>Amiri</option></select>
+<label><input id="align" type="checkbox"> فرض محاذاة الفقرات إلى اليمين (اختياري)</label>
+<button id="run" disabled>تنسيق نسخة مع الحفاظ على البنية</button>
+<div id="status" role="status">اختر ملف DOCX للبدء. لا يتم رفع الملف إلى أي خادم.</div>
+<p><small>المعالجة محلية في المتصفح، لكن مكتبة JSZip تُحمّل من CDN في هذه النسخة؛ يلزم اتصال بالإنترنت.</small></p>
+</section></main>
+<script>
+(function(){
+const input=document.getElementById('file'),button=document.getElementById('run'),status=document.getElementById('status');
+input.addEventListener('change',()=>{button.disabled=!(input.files&&input.files[0]);status.textContent=button.disabled?'اختر ملف DOCX.':'تم اختيار الملف: '+input.files[0].name;});
+button.addEventListener('click',async()=>{
+ const file=input.files&&input.files[0];if(!file)return;
+ if(!window.JSZip||!window.DocxStructurePreserver){status.textContent='المكتبات اللازمة غير متاحة.';status.className='warning';return;}
+ button.disabled=true;status.className='';status.textContent='جارٍ فحص أجزاء ملف Word وتطبيق خصائص RTL...';
+ try{
+  const result=await DocxStructurePreserver.formatArrayBuffer(await file.arrayBuffer(),{
+   JSZip:window.JSZip,DOMParser:window.DOMParser,XMLSerializer:window.XMLSerializer
+  },{fontFamily:document.getElementById('font').value,forceRightAlignment:document.getElementById('align').checked});
+  const url=URL.createObjectURL(result.blob),a=document.createElement('a');
+  a.href=url;a.download=file.name.replace(/\.docx$/i,'')+'_Arabic.docx';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+  status.textContent='اكتمل التنسيق. فقرات: '+result.paragraphCount+'، مقاطع نصية: '+result.runCount+
+   '. الأجزاء المعدلة: '+result.modifiedParts.join('، ')+'. تم الاحتفاظ ببقية أجزاء المستند كما هي داخل الحزمة.';
+ }catch(error){status.className='warning';status.textContent='تعذر تنسيق الملف: '+error.message;}
+ finally{button.disabled=false;}
+});
+})();
+</script></body></html>

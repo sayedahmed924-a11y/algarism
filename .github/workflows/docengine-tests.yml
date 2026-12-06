@@ -1,0 +1,99 @@
+name: DocEngine tests
+
+on:
+  push:
+    branches: [main, "additive/**"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  smoke-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Syntax check
+        run: node --check "doc-engine.js"
+      - name: Run smoke tests
+        run: node tests/smoke.test.js
+      - name: Check Arabic layout engine syntax
+        run: node --check "arabic-layout-engine.js"
+      - name: Run Arabic analyzer and layout tests
+        run: node tests/arabic-analyzer.test.js
+      - name: Run layout regression tests
+        run: node tests/arabic-layout-engine.test.js
+      - name: Check Arabic DOCX formatter syntax
+        run: node --check "arabic-docx-formatter.js"
+      - name: Run Arabic DOCX formatter tests
+        run: node tests/arabic-docx-formatter.test.js
+      - name: Check DOCX structure preserver syntax
+        run: node --check "docx-structure-preserver.js"
+      - name: Run DOCX structure preserver tests
+        run: node tests/docx-structure-preserver.test.js
+      - name: Check DOCX intelligence engine syntax
+        run: node --check "docx-intelligence-engine.js"
+      - name: Run DOCX intelligence engine tests
+        run: node tests/docx-intelligence-engine.test.js
+      - name: Verify DOCX intelligence preview exists
+        run: test -s "docx-intelligence-preview.html"
+      - name: Check DOCX table intelligence syntax
+        run: node --check "docx-table-intelligence.js"
+      - name: Run DOCX table intelligence tests
+        run: node tests/docx-table-intelligence.test.js
+      - name: Verify DOCX table intelligence preview exists
+        run: test -s "docx-table-intelligence-preview.html"
+      - name: Check semantic document engine syntax
+        run: node --check "docx-semantic-document-engine.js"
+      - name: Run semantic document engine tests
+        run: node tests/docx-semantic-document-engine.test.js
+      - name: Verify semantic preview exists
+        run: test -s "docx-semantic-preview.html"
+      - name: Check human context engine syntax
+        run: node --check "human-context-engine.js"
+      - name: Run human context engine tests
+        run: node tests/human-context-engine.test.js
+      - name: Verify human context preview exists
+        run: test -s "human-context-preview.html"
+      - name: Check unified DOCX pipeline syntax
+        run: node --check "docx-unified-pipeline.js"
+      - name: Run unified DOCX pipeline tests
+        run: node tests/docx-unified-pipeline.test.js
+      - name: Verify unified DOCX preview exists
+        run: test -s "docx-unified-preview.html"
+      - name: Check DOCX style recommendation syntax
+        run: node --check "docx-style-recommendation-engine.js"
+      - name: Run DOCX style recommendation tests
+        run: node tests/docx-style-recommendation-engine.test.js
+      - name: Verify style recommendation preview exists
+        run: test -s "docx-style-recommendation-preview.html"
+      - name: Check DOCX profile formatter syntax
+        run: node --check "docx-profile-formatter.js"
+      - name: Run DOCX profile formatter tests
+        run: node tests/docx-profile-formatter.test.js
+      - name: Verify DOCX profile formatting preview exists
+        run: test -s "docx-profile-format-preview.html"
+      - name: Check DOCX table formatter syntax
+        run: node --check "docx-table-formatter.js"
+      - name: Run DOCX table formatter tests
+        run: node tests/docx-table-formatter.test.js
+
+      - name: Check DOCX table layout engine syntax
+        run: node --check "docx-table-layout-engine.js"
+      - name: Run DOCX table layout engine tests
+        run: node tests/docx-table-layout-engine.test.js
+      - name: Verify DOCX table layout preview exists
+        run: test -s "docx-table-layout-preview.html"
+
+      - name: Check Arabic language engine syntax
+        run: node --check "arabic-language-engine.js"
+      - name: Run Arabic language and lexicon tests
+        run: node tests/arabic-language-engine.test.js
+      - name: Verify Arabic lexicon exists
+        run: test -s "arabic-lexicon.js"
+      - name: Verify Arabic language preview exists
+        run: test -s "arabic-language-preview.html"
+

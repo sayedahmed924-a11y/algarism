@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#14243a"><title>Algarism | ذكاء بنية Word</title>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="docx-structure-preserver.js"></script>
+<script src="docx-intelligence-engine.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f9;color:#1e293b;font:16px/1.8 Tahoma,Arial}
+header{background:#14243a;color:#fff;padding:22px max(18px,calc((100% - 900px)/2))}
+header h1{margin:0;font-size:23px}header p{margin:5px 0;color:#dbeafe}
+main{max-width:900px;margin:24px auto;padding:0 15px}.panel{background:white;border:1px solid #dbe3ed;border-radius:14px;padding:20px;box-shadow:0 5px 20px #152b4510}
+h2{font-size:18px;margin:0 0 12px}input{display:block;margin:12px 0;max-width:100%}
+label{display:block;margin-top:12px}select{padding:9px;border:1px solid #cbd5e1;border-radius:8px}
+button{border:0;border-radius:9px;padding:12px 18px;background:#245a91;color:#fff;font-weight:bold;margin-top:16px}
+button:disabled{opacity:.55}#status{margin-top:16px;padding:12px;border-radius:8px;background:#eff6ff;color:#1e40af;font-size:14px}
+#report{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:15px}
+.metric{padding:12px;border:1px solid #dbe3ed;border-radius:10px;background:#f8fafc}
+.metric strong{display:block;font-size:22px;color:#17365d}.metric span{font-size:12px;color:#64748b}
+small{color:#64748b}
+</style></head><body>
+<header><h1>Algarism — الفهم الذكي لبنية Word</h1><p>فحص الأجزاء الداخلية وتنسيق النصوص الموجودة مع الحفاظ على العناصر الأصلية.</p></header>
+<main><section class="panel">
+<h2>اختر ملف DOCX</h2>
+<p>يفحص المحرك الفقرات والعناوين والجداول والصور والروابط والأقسام، ويعالج المستند والترويسات والتذييلات والحواشي الموجودة.</p>
+<input id="file" type="file" accept=".docx">
+<label for="font">خط النص العربي</label>
+<select id="font"><option>Tahoma</option><option>Arial</option><option>Traditional Arabic</option><option>Amiri</option></select>
+<label><input id="align" type="checkbox"> فرض محاذاة النص إلى اليمين</label>
+<label><input id="tables" type="checkbox" checked> ضبط اتجاه الجداول إلى RTL</label>
+<button id="run" disabled>حلل ونسّق نسخة DOCX</button>
+<div id="status" role="status">اختر ملف Word للبدء. تتم المعالجة داخل المتصفح.</div>
+<div id="report" aria-live="polite"></div>
+<p><small>لا يتم رفع ملفك إلى خادم. مكتبة JSZip تُحمّل من CDN في هذه النسخة؛ يلزم الإنترنت لتشغيل الصفحة.</small></p>
+</section></main>
+<script>
+(function(){
+const file=document.getElementById('file'),run=document.getElementById('run'),status=document.getElementById('status'),report=document.getElementById('report');
+file.addEventListener('change',()=>{run.disabled=!(file.files&&file.files[0]);report.textContent='';status.textContent=run.disabled?'اختر ملف DOCX.':'الملف جاهز للفحص: '+file.files[0].name;});
+run.addEventListener('click',async()=>{
+ const selected=file.files&&file.files[0];if(!selected)return;
+ if(!window.JSZip||!window.DocxStructurePreserver||!window.DocxIntelligenceEngine){status.textContent='مكتبات المعالجة غير متاحة.';return;}
+ run.disabled=true;status.textContent='جارٍ تحليل أجزاء المستند وتطبيق التنسيق...';
+ try{
+  const result=await DocxIntelligenceEngine.formatArrayBuffer(await selected.arrayBuffer(),{
+   JSZip:window.JSZip,DOMParser:window.DOMParser,XMLSerializer:window.XMLSerializer,
+   DocxStructurePreserver:window.DocxStructurePreserver
+  },{
+   fontFamily:document.getElementById('font').value,
+   forceRightAlignment:document.getElementById('align').checked,
+   enableRtlTables:document.getElementById('tables').checked
+  });
+  const a=result.analysis;
+  const metrics=[
+   ['أجزاء XML',a.xmlPartsProcessed],['الفقرات',a.paragraphCount],['العناوين',a.headingCount],
+   ['الجداول',a.tableCount],['الصفوف',a.rowCount],['الخلايا',a.cellCount],
+   ['الصور والرسومات',a.drawingCount+a.legacyPictureCount],['الروابط',a.hyperlinkCount],
+   ['الأقسام',a.sectionCount],['مقاطع النص',a.runCount],['الجداول RTL',a.rtlTables],
+   ['أجزاء أخرى محفوظة',a.preservedPackageParts]
+  ];
+  report.replaceChildren();
+  metrics.forEach(item=>{const card=document.createElement('div');card.className='metric';const strong=document.createElement('strong');strong.textContent=String(item[1]);const label=document.createElement('span');label.textContent=item[0];card.append(strong,label);report.append(card);});
+  const url=URL.createObjectURL(result.blob),link=document.createElement('a');
+  link.href=url;link.download=selected.name.replace(/\.docx$/i,'')+'_Algarism.docx';
+  link.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+  status.textContent='اكتمل التحليل والتنسيق. تم إنشاء نسخة جديدة مع إبقاء أجزاء المستند الأخرى داخل حزمة Word.';
+ }catch(error){status.textContent='تعذر إتمام العملية: '+error.message;}
+ finally{run.disabled=false;}
+});
+})();
+</script></body></html>

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#14243a"><title>Algarism | تنسيق Word العربي</title>
+<script src="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.min.js"></script>
+<script src="arabic-document-analyzer.js"></script>
+<script src="arabic-layout-engine.js"></script>
+<script src="arabic-docx-formatter.js"></script>
+<style>
+:root{font-family:Tahoma,Arial,sans-serif;color:#1e293b;background:#f2f5f9}
+*{box-sizing:border-box}body{margin:0;line-height:1.8}header{background:#14243a;color:white;padding:22px max(18px,calc((100% - 1050px)/2))}
+header h1{margin:0;font-size:24px}header p{margin:4px 0;color:#dbeafe}
+main{max-width:1050px;margin:22px auto;padding:0 15px;display:grid;gap:16px;grid-template-columns:1fr 1fr}
+.panel{background:#fff;border:1px solid #dbe3ed;border-radius:14px;padding:18px;box-shadow:0 5px 20px #152b4510}
+h2{font-size:17px;margin:0 0 12px;color:#14243a}
+textarea{width:100%;min-height:300px;padding:13px;border:1px solid #cbd5e1;border-radius:9px;direction:rtl;font:15px/2 Tahoma,Arial;resize:vertical}
+input[type=file]{max-width:100%;margin:8px 0 14px}
+button{border:0;border-radius:9px;padding:11px 16px;background:#245a91;color:white;font-weight:bold;cursor:pointer;margin:5px 0}
+button.secondary{background:#e8eef5;color:#14243a}
+button:disabled{opacity:.55;cursor:wait}
+#preview{min-height:300px;white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid #e2e8f0;background:#fff;padding:18px;border-radius:9px}
+.meta{font-size:13px;color:#64748b;margin:8px 0}.status{padding:10px;background:#eff6ff;border-radius:8px;color:#1e40af;font-size:13px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:760px){main{grid-template-columns:1fr}textarea,#preview{min-height:240px}}
+</style>
+</head>
+<body>
+<header><h1>Algarism — تنسيق مستندات Word العربية</h1><p>تحليل المستند، اختيار القالب، ثم إنشاء ملف DOCX مع الحفاظ على النص الأصلي.</p></header>
+<main>
+<section class="panel">
+<h2>المستند الأصلي</h2>
+<label for="upload">قراءة ملف Word اختياريًا (.docx)</label><br>
+<input id="upload" type="file" accept=".docx">
+<textarea id="source" placeholder="الصق النص هنا أو ارفع ملف Word..."></textarea>
+<div class="actions">
+<button id="analyze" type="button">تحليل واختيار القالب</button>
+<button id="export" type="button" disabled>إنشاء ملف Word المنسق</button>
+<button id="clear" type="button" class="secondary">مسح الحقل</button>
+</div>
+<p class="status" id="status" role="status">المعالجة تتم داخل المتصفح. مكتبات Word في هذه النسخة التجريبية تُحمّل من CDN، ولذلك يلزم الاتصال بالإنترنت.</p>
+</section>
+<section class="panel">
+<h2>المعاينة والتوصيات</h2>
+<div id="preview">ستظهر هنا معاينة النص بعد التحليل، دون تعديل محتواه.</div>
+<p class="meta" id="details"></p>
+</section>
+</main>
+<script>
+(function(){
+'use strict';
+const source=document.getElementById('source');
+const preview=document.getElementById('preview');
+const status=document.getElementById('status');
+const details=document.getElementById('details');
+const analyze=document.getElementById('analyze');
+const exportButton=document.getElementById('export');
+let lastAnalysis=null;
+let lastLayout=null;
+document.getElementById('upload').addEventListener('change',async event=>{
+ const file=event.target.files&&event.target.files[0];if(!file)return;
+ try{
+  if(!window.mammoth)throw new Error('مكتبة قراءة Word غير متاحة.');
+  const result=await mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()});
+  source.value=result.value;
+  lastAnalysis=null;lastLayout=null;exportButton.disabled=true;
+  status.textContent='تم استخراج النص. راجعه ثم اضغط تحليل واختيار القالب.';
+ }catch(error){status.textContent='تعذرت قراءة الملف: '+error.message;}
+});
+analyze.addEventListener('click',()=>{
+ const text=source.value;if(!text.trim()){status.textContent='أدخل نص المستند أولاً.';return;}
+ try{
+  lastAnalysis=ArabicDocumentAnalyzer.analyze(text);
+  lastLayout=ArabicLayoutEngine.suggestLayout(lastAnalysis);
+  preview.textContent=text;
+  const warnings=lastLayout.warnings.length?(' ملاحظات: '+lastLayout.warnings.join(' ')):'';
+  details.textContent='النوع: '+lastAnalysis.classification.label+' | الثقة: '+Math.round(lastAnalysis.classification.confidence*100)+'% | العناوين: '+lastAnalysis.headingCount+' | الأسطر: '+lastAnalysis.lineCount+' | القالب: '+lastLayout.source.selectedType+'.'+warnings;
+  status.textContent='اكتمل التحليل. لم يتم تعديل النص أو إعادة ترتيب أي سطر.';
+  exportButton.disabled=false;
+ }catch(error){status.textContent='حدث خطأ أثناء التحليل: '+error.message;}
+});
+exportButton.addEventListener('click',async()=>{
+ if(!lastAnalysis){status.textContent='حلل المستند أولاً.';return;}
+ try{
+  if(!window.docx||!window.ArabicDocxFormatter)throw new Error('مكتبة إنشاء Word غير متاحة.');
+  exportButton.disabled=true;status.textContent='جارٍ إنشاء ملف Word...';
+  const output=await ArabicDocxFormatter.toBlob(source.value,{},{
+   docx:window.docx,analyzer:window.ArabicDocumentAnalyzer,layout:window.ArabicLayoutEngine
+  });
+  const url=URL.createObjectURL(output.blob);
+  const link=document.createElement('a');link.href=url;link.download='Algarism_Arabic_Formatted.docx';
+  document.body.appendChild(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+  status.textContent='تم إنشاء ملف Word. تم الاحتفاظ بالنص المصدر كما هو داخل الفقرات.';
+ }catch(error){status.textContent='تعذر إنشاء Word: '+error.message;}
+ finally{exportButton.disabled=false;}
+});
+document.getElementById('clear').addEventListener('click',()=>{
+ source.value='';preview.textContent='ستظهر هنا معاينة النص بعد التحليل، دون تعديل محتواه.';
+ details.textContent='';lastAnalysis=null;lastLayout=null;exportButton.disabled=true;
+ status.textContent='تم تفريغ حقل الإدخال.';
+});
+})();
+</script>
+</body>
+</html>

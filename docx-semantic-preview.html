@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>الفهم الدلالي للمستند</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f8;color:#172033;font-family:Tahoma,Arial,sans-serif;padding:18px}.wrap{max-width:980px;margin:auto}.panel{background:white;border:1px solid #e2e7ef;border-radius:16px;padding:18px;margin:12px 0;box-shadow:0 4px 18px #1720330a}h1{font-size:23px;margin:8px 0}p{line-height:1.8;color:#596579}textarea{width:100%;min-height:190px;padding:12px;border:1px solid #ccd5e1;border-radius:10px;font:15px Tahoma;line-height:1.8}button{border:0;border-radius:10px;padding:12px 18px;background:#183b66;color:white;font-weight:bold;margin:8px 0;cursor:pointer}input{max-width:100%}.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.stat{background:#edf3fa;padding:10px 14px;border-radius:10px}.item{padding:10px;border-bottom:1px solid #edf0f4}.tag{display:inline-block;background:#e8eff8;border-radius:7px;padding:3px 8px;margin-left:8px;color:#24476d}.muted{font-size:12px;color:#778399}
+</style></head><body><main class="wrap"><h1>محرك الفهم الدلالي للمستندات العربية</h1><p>يحلل الفقرات ويحدد وظيفتها المحتملة: ترويسة، عنوان، تاريخ، جهة مخاطبة، موضوع، متن، بند، توقيع أو مرفقات. التحليل محلي وقائم على قواعد، ولا يغير ملف Word.</p>
+<section class="panel"><h2>تحليل نص</h2><textarea id="source" placeholder="الصق نص المستند هنا..."></textarea><button id="analyze">حلّل المستند</button></section>
+<section class="panel"><h2>أو تحليل ملف Word</h2><input id="file" type="file" accept=".docx"><p class="muted">يتطلب تحميل JSZip من CDN عند تحليل DOCX. لا يتم رفع الملف إلى خادم.</p></section>
+<section class="panel"><div id="summary">لم يبدأ التحليل بعد.</div><div id="results"></div></section></main>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script><script src="docx-semantic-document-engine.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+function show(report){$('summary').innerHTML='<div class="row"><span class="stat">الفقرات: '+report.paragraphCount+'</span><span class="stat">وضع القراءة فقط</span></div>';const all=report.parts?report.parts.flatMap(p=>p.paragraphs.map(x=>({...x,part:p.part}))):report.paragraphs;$('results').innerHTML=all.map(p=>'<div class="item"><span class="tag">'+p.label+'</span>'+escapeHtml(p.text||'')+(p.part?'<div class="muted">'+p.part+'</div>':'')+'</div>').join('');}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+$('analyze').onclick=()=>{try{show(DocxSemanticDocumentEngine.analyzeText($('source').value));}catch(e){alert(e.message);}};
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const r=await DocxSemanticDocumentEngine.analyzeArrayBuffer(await f.arrayBuffer(),{JSZip,DOMParser});show(r);}catch(err){alert(err.message);}};
+</script></body></html>
