@@ -47,3 +47,6 @@ console.log(analysis.classification, analysis.headings, analysis.recommendations
 ```bash
 node tests/arabic-analyzer.test.js
 ```
+
+## واجهة تجريبية مستقلة
+افتح `analyzer-preview.html` في المتصفح لتجربة محلل المستندات العربية. الواجهة تستخدم `arabic-document-analyzer.js` محلياً، ولا تعتمد على CDN ولا ترسل النص إلى خادم. هذه واجهة إضافية مستقلة ولا تستبدل صفحة المشروع الحالية.
