@@ -52,6 +52,12 @@ jobs:
         run: node tests/docx-semantic-document-engine.test.js
       - name: Verify semantic preview exists
         run: test -s "docx-semantic-preview.html"
+      - name: Check human context engine syntax
+        run: node --check "human-context-engine.js"
+      - name: Run human context engine tests
+        run: node tests/human-context-engine.test.js
+      - name: Verify human context preview exists
+        run: test -s "human-context-preview.html"
       - name: Check unified DOCX pipeline syntax
         run: node --check "docx-unified-pipeline.js"
       - name: Run unified DOCX pipeline tests
