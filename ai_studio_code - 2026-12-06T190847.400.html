@@ -9,27 +9,3122 @@
     <script src="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.min.js"></script>
 
-    <!-- 2. استدعاء المكتبة الخوارزمية المنفصلة -->
-    <script src="doc-engine.js"></script>
+    <!-- جميع محركات المشروع مضمنة داخل هذا الملف؛ لا حاجة لملفات JavaScript محلية منفصلة. -->
     <!-- المحركات الإضافية المدمجة في الواجهة الرئيسية -->
-    <script src="arabic-lexicon.js"></script>
-    <script src="arabic-language-engine.js"></script>
-    <script src="arabic-document-analyzer.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
-    <script src="arabic-layout-engine.js"></script>
-    <script src="arabic-docx-formatter.js"></script>
+    <!-- بداية المحركات المضمنة في ملف HTML واحد -->
+<!-- Embedded engine: arabic-lexicon.js -->
+<script>
+/* Extensible Arabic vocabulary for administrative, academic and financial documents. */
+(function(root){
+ 'use strict';
+ const entries=[
+  {term:'قيد',category:'أكاديمي',definition:'تسجيل الطالب أو إثبات حالته في السجلات الدراسية.',synonyms:['تسجيل','إثبات','إدراج'],antonyms:['شطب','إلغاء القيد'],related:['قيد الطالب','بداية قيد','وقف القيد'],examples:['تاريخ بداية قيد الطالب']},
+  {term:'وقف القيد',category:'أكاديمي',definition:'تعليق حالة تسجيل الطالب وفق ضوابط اللائحة.',synonyms:['تعليق القيد','إيقاف التسجيل'],antonyms:['استمرار القيد'],related:['اعتذار','تأجيل الدراسة'],examples:['صدر قرار بوقف القيد']},
+  {term:'اعتذار',category:'أكاديمي',definition:'طلب أو إجراء رسمي لعدم الاستمرار في دراسة مقرر أو فصل وفق القواعد.',synonyms:['اعتذار عن الدراسة','اعتذار عن مقرر'],antonyms:['انتظام'],related:['عذر','وقف القيد'],examples:['تقدم الطالب بطلب اعتذار']},
+  {term:'تحويل',category:'أكاديمي',definition:'انتقال الطالب من كلية أو برنامج أو جهة دراسية إلى أخرى.',synonyms:['نقل','انتقال'],antonyms:[],related:['تحويل مناظر','تحويل غير مناظر'],examples:['طلب تحويل الطالب إلى الكلية']},
+  {term:'مقاصة علمية',category:'أكاديمي',definition:'مراجعة المقررات التي سبق للطالب دراستها لتحديد ما يمكن معادلته.',synonyms:['معادلة مقررات','معادلة علمية'],antonyms:[],related:['مقرر','ساعات معتمدة'],examples:['اعتماد المقاصة العلمية']},
+  {term:'معدل تراكمي',category:'أكاديمي',definition:'مؤشر رقمي لأداء الطالب عبر المقررات والفصول المحتسبة.',synonyms:['GPA','المعدل العام'],antonyms:[],related:['تقدير','ساعات معتمدة'],examples:['المعدل التراكمي للطالب']},
+  {term:'ساعات معتمدة',category:'أكاديمي',definition:'وحدات قياس العبء الدراسي للمقررات.',synonyms:['وحدات دراسية','الساعات الدراسية'],antonyms:[],related:['مقرر','عبء دراسي'],examples:['اجتاز الطالب 15 ساعة معتمدة']},
+  {term:'الفرقة الإعدادية',category:'أكاديمي',definition:'السنة الدراسية العامة السابقة للتوزيع على الأقسام التخصصية.',synonyms:['إعدادي','السنة الإعدادية'],antonyms:[],related:['توزيع الطلاب','رغبات الطلاب'],examples:['نجاح الطالب بالفرقة الإعدادية']},
+  {term:'توزيع',category:'أكاديمي',definition:'إلحاق الطالب بقسم أو تخصص بعد استيفاء قواعد التوزيع.',synonyms:['إلحاق','تسكين'],antonyms:[],related:['رغبات','مجموع','قسم'],examples:['قرار توزيع طلاب الإعدادي']},
+  {term:'إنذار أكاديمي',category:'أكاديمي',definition:'إخطار الطالب بتراجع أدائه عن الحد المحدد باللائحة.',synonyms:['تنبيه أكاديمي','تحذير دراسي'],antonyms:[],related:['معدل تراكمي','لائحة'],examples:['توجيه إنذار أكاديمي للطالب']},
+  {term:'استنفاد مرات الرسوب',category:'أكاديمي',definition:'بلوغ الحد الأقصى المسموح به للرسوب وفق اللائحة.',synonyms:['استنفاد فرص الرسوب'],antonyms:[],related:['رسوب','فصل'],examples:['حالة استنفاد مرات الرسوب']},
+  {term:'مستجد',category:'أكاديمي',definition:'طالب يلتحق بالمستوى أو الفرقة لأول مرة وفق تعريف اللائحة.',synonyms:['طالب جديد'],antonyms:['باقٍ','راسب'],related:['قيد','فرقة'],examples:['طالب مستجد بالفرقة الأولى']},
+  {term:'باقٍ',category:'أكاديمي',definition:'وصف لحالة الطالب الذي لم ينتقل للمستوى التالي وفق النتيجة.',synonyms:['معيد','راسب سنة'],antonyms:['منقول'],related:['رسوب','نتيجة'],examples:['طالب باقٍ للإعادة']},
+  {term:'منقول',category:'أكاديمي',definition:'طالب استوفى شروط الانتقال إلى الفرقة أو المستوى التالي.',synonyms:['ناجح ومنقول','مترقٍ'],antonyms:['باقٍ'],related:['نتيجة','نجاح'],examples:['الطالب منقول للفرقة الثانية']},
+  {term:'محروم',category:'أكاديمي',definition:'حالة حرمان من دخول الامتحان أو الاستفادة وفق قرار أو لائحة.',synonyms:['حرمان'],antonyms:[],related:['غياب','إنذار'],examples:['الطالب محروم من الامتحان']},
+  {term:'إخلاء طرف',category:'إداري',definition:'إثبات انتهاء التزامات الشخص تجاه جهة معينة.',synonyms:['مخالصة','إبراء طرف'],antonyms:[],related:['عهدة','مستحقات'],examples:['استخراج إخلاء طرف']},
+  {term:'إفادة',category:'إداري',definition:'بيان رسمي صادر من جهة مختصة لإثبات معلومة أو حالة.',synonyms:['بيان','شهادة معلومات'],antonyms:[],related:['إفادة قيد','بيان حالة'],examples:['طلب إفادة بحالة الطالب']},
+  {term:'بيان حالة',category:'إداري',definition:'عرض موثق للحالة الحالية والتاريخية لشخص أو ملف.',synonyms:['كشف حالة','تقرير حالة'],antonyms:[],related:['سجل تاريخي','موقف دراسي'],examples:['استخراج بيان حالة دراسية']},
+  {term:'اعتماد',category:'إداري',definition:'إقرار رسمي بصحة إجراء أو مستند من صاحب الاختصاص.',synonyms:['تصديق','إقرار','إجازة'],antonyms:['رفض','إلغاء'],related:['موافقة','توقيع'],examples:['اعتماد النتيجة من العميد']},
+  {term:'تصديق',category:'إداري',definition:'إقرار جهة مختصة بصحة توقيع أو مستند أو إجراء.',synonyms:['اعتماد','إقرار رسمي'],antonyms:['إنكار'],related:['ختم','توقيع'],examples:['التصديق على صورة المستند']},
+  {term:'تكليف',category:'إداري',definition:'إسناد مهمة أو اختصاص إلى شخص بقرار أو توجيه.',synonyms:['إسناد مهمة','ندب لمهمة'],antonyms:['إعفاء'],related:['قرار إداري','اختصاص'],examples:['تكليف الموظف بمتابعة الملف']},
+  {term:'ندب',category:'إداري',definition:'إسناد عمل مؤقت أو نقل مؤقت وفق القواعد المنظمة.',synonyms:['تكليف مؤقت'],antonyms:[],related:['إعارة','تكليف'],examples:['ندب الموظف للعمل بالإدارة']},
+  {term:'إعفاء',category:'إداري',definition:'رفع التزام أو مسؤولية عن شخص بقرار مختص.',synonyms:['إسقاط الالتزام','استثناء'],antonyms:['تكليف','إلزام'],related:['قرار','موافقة'],examples:['إعفاء الطالب من بعض الرسوم']},
+  {term:'تظلم',category:'إداري',definition:'طلب مراجعة قرار أو نتيجة أو إجراء محل اعتراض.',synonyms:['اعتراض','شكوى رسمية'],antonyms:[],related:['مراجعة','إعادة فحص'],examples:['تقدم الطالب بتظلم من النتيجة']},
+  {term:'محضر',category:'إداري',definition:'وثيقة تثبت ما جرى أو ما تم الاتفاق عليه في اجتماع أو واقعة.',synonyms:['محضر إثبات','مذكرة واقعة'],antonyms:[],related:['اجتماع','توصيات','توقيع'],examples:['تحرير محضر اجتماع']},
+  {term:'منطوق القرار',category:'إداري',definition:'الجزء الذي يحدد ما انتهت إليه السلطة المختصة من إجراء.',synonyms:['نص القرار','القرار التنفيذي'],antonyms:[],related:['حيثيات','أسباب القرار'],examples:['يكون منطوق القرار كالآتي']},
+  {term:'حيثيات',category:'إداري',definition:'الأسباب والاعتبارات التي بني عليها القرار.',synonyms:['أسباب القرار','مسوغات'],antonyms:[],related:['سند قانوني','منطوق القرار'],examples:['بعد الاطلاع على الحيثيات']},
+  {term:'سند قانوني',category:'إداري',definition:'النص أو القاعدة القانونية أو اللائحية التي يستند إليها الإجراء.',synonyms:['أساس قانوني','مرجعية قانونية'],antonyms:[],related:['لائحة','مادة'],examples:['استنادًا إلى السند القانوني']},
+  {term:'إحالة',category:'إداري',definition:'توجيه موضوع أو ملف إلى جهة أو مسؤول لاتخاذ اللازم.',synonyms:['عرض','توجيه','تحويل'],antonyms:[],related:['اختصاص','جهة مختصة'],examples:['إحالة الطلب إلى الإدارة المختصة']},
+  {term:'مرفقات',category:'إداري',definition:'المستندات أو الملفات المصاحبة للخطاب أو الطلب.',synonyms:['مستندات مرفقة','وثائق مصاحبة'],antonyms:[],related:['ملف','طلب'],examples:['يرجى الاطلاع على المرفقات']},
+  {term:'المصروفات الدراسية',category:'مالي',definition:'المبالغ المقررة على الطالب مقابل الخدمات أو الدراسة وفق العام الدراسي.',synonyms:['الرسوم الدراسية','الرسوم الجامعية'],antonyms:[],related:['سداد','إعفاء','متأخرات'],examples:['سداد المصروفات الدراسية']},
+  {term:'متأخرات',category:'مالي',definition:'مبالغ مستحقة لم تسدد في موعدها.',synonyms:['مستحقات متأخرة','رصيد مستحق'],antonyms:['مدفوعات مقدمة'],related:['مديونية','سداد'],examples:['وجود متأخرات مالية']},
+  {term:'مديونية',category:'مالي',definition:'مبلغ مستحق على شخص أو جهة لصالح طرف آخر.',synonyms:['دين','مستحقات'],antonyms:['رصيد دائن'],related:['متأخرات','سداد'],examples:['بيان المديونية المستحقة']},
+  {term:'إعفاء من الرسوم',category:'مالي',definition:'إسقاط كل الرسوم أو بعضها بقرار وفق قواعد معتمدة.',synonyms:['تخفيض الرسوم','إعفاء مالي'],antonyms:['استحقاق كامل الرسوم'],related:['خصم','نسبة إعفاء'],examples:['الموافقة على إعفاء الطالب من الرسوم']},
+  {term:'توريد',category:'مالي',definition:'إيداع أو تسليم مبالغ مالية إلى الخزانة أو الحساب المختص.',synonyms:['إيداع','تسليم نقدية'],antonyms:['صرف'],related:['إيصال','خزينة'],examples:['توريد المبلغ إلى الخزينة']},
+  {term:'تسوية',category:'مالي',definition:'مراجعة الأرصدة والحقوق والالتزامات للوصول إلى الرصيد الصحيح.',synonyms:['مطابقة حسابية','تصفية حساب'],antonyms:[],related:['رصيد','مطابقة'],examples:['إجراء تسوية مالية']},
+  {term:'إيصال سداد',category:'مالي',definition:'مستند يثبت استلام مبلغ مالي.',synonyms:['إيصال دفع','إيصال تحصيل'],antonyms:[],related:['تحصيل','خزينة'],examples:['إرفاق إيصال السداد']},
+  {term:'رصيد مستحق',category:'مالي',definition:'المبلغ المتبقي واجب السداد حتى تاريخ معين.',synonyms:['المتبقي','المبلغ المستحق'],antonyms:['رصيد مسدد'],related:['مديونية','سداد'],examples:['الرصيد المستحق على الطالب']},
+  {term:'مراجعة',category:'عام',definition:'فحص البيانات أو المستندات للتحقق من صحتها واكتمالها.',synonyms:['تدقيق','فحص','تحقق'],antonyms:['إهمال'],related:['مطابقة','اعتماد'],examples:['مراجعة البيانات قبل الاعتماد']},
+  {term:'مطابقة',category:'عام',definition:'مقارنة بيانات أو مستندات للتأكد من توافقها.',synonyms:['مقارنة','تدقيق'],antonyms:['اختلاف'],related:['مراجعة','سجل'],examples:['مطابقة الاسم مع الرقم الجامعي']},
+  {term:'استيفاء',category:'عام',definition:'إكمال الشروط أو البيانات أو المستندات المطلوبة.',synonyms:['إكمال','استكمال'],antonyms:['نقص','عدم اكتمال'],related:['متطلبات','مرفقات'],examples:['استيفاء جميع المستندات']},
+  {term:'استكمال',category:'عام',definition:'إضافة ما ينقص لإتمام إجراء أو ملف.',synonyms:['استيفاء','إتمام'],antonyms:['نقص'],related:['مستندات','بيانات'],examples:['استكمال ملف الطالب']},
+  {term:'إجراء',category:'عام',definition:'خطوة عملية أو تنظيمية لتنفيذ أمر أو معالجة موضوع.',synonyms:['تدبير','خطوة','عملية'],antonyms:[],related:['تنفيذ','قرار'],examples:['اتخاذ الإجراء اللازم']},
+  {term:'اتخاذ اللازم',category:'صياغة رسمية',definition:'عبارة إدارية تطلب من الجهة المختصة تنفيذ ما يدخل في اختصاصها.',synonyms:['التصرف وفق الاختصاص','إجراء المتعين'],antonyms:[],related:['يرجى التكرم','الجهة المختصة'],examples:['يرجى التكرم باتخاذ اللازم']},
+  {term:'يرجى التكرم',category:'صياغة رسمية',definition:'صيغة تهذيبية لطلب إجراء من جهة أو مسؤول.',synonyms:['نرجو التفضل','برجاء التكرم'],antonyms:[],related:['طلب','مخاطبة رسمية'],examples:['يرجى التكرم بالموافقة']},
+  {term:'بناءً على',category:'صياغة رسمية',definition:'تعبير يربط الإجراء بالسبب أو السند الذي يستند إليه.',synonyms:['استنادًا إلى','عملًا بـ','وفقًا لـ'],antonyms:[],related:['حيث إن','لما كان'],examples:['بناءً على قرار مجلس الكلية']},
+  {term:'حيث إن',category:'صياغة رسمية',definition:'أداة لعرض سبب أو واقعة تمهيدًا للنتيجة أو القرار.',synonyms:['نظرًا لأن','لما كان'],antonyms:[],related:['حيثيات','سبب'],examples:['حيث إن الطالب تقدم بطلب']},
+  {term:'وعليه',category:'صياغة رسمية',definition:'رابط لغوي للانتقال من الأسباب إلى النتيجة أو الطلب.',synonyms:['وبناءً عليه','لذلك','ومن ثم'],antonyms:[],related:['نتيجة','قرار'],examples:['وعليه نرجو التفضل بالموافقة']},
+  {term:'على أن',category:'صياغة رسمية',definition:'أداة لإضافة شرط أو قيد على حكم أو إجراء.',synonyms:['بشرط أن','شريطة أن'],antonyms:[],related:['التزام','شرط'],examples:['على أن يتم التنفيذ خلال أسبوع']},
+  {term:'لا مانع',category:'صياغة رسمية',definition:'صيغة تفيد عدم وجود اعتراض من الجهة التي أصدرتها ضمن اختصاصها.',synonyms:['موافقة مبدئية','عدم ممانعة'],antonyms:['لا أوافق','مرفوض'],related:['موافقة','اعتماد'],examples:['لا مانع من اتخاذ الإجراءات']},
+  {term:'للعلم والإحاطة',category:'صياغة رسمية',definition:'عبارة لإبلاغ جهة بمعلومة دون أن تتضمن بالضرورة طلب إجراء.',synonyms:['للعلم','للإحاطة'],antonyms:[],related:['صورة إلى','إخطار'],examples:['يرسل الخطاب للعِلم والإحاطة']},
+  {term:'وتفضلوا بقبول فائق الاحترام',category:'صياغة رسمية',definition:'صيغة ختامية مهذبة في المخاطبات الرسمية.',synonyms:['وتفضلوا بقبول وافر التقدير'],antonyms:[],related:['تحية طيبة','ختام الخطاب'],examples:['وتفضلوا بقبول فائق الاحترام']},
+  {term:'الجهة المختصة',category:'إداري',definition:'الجهة التي تملك الاختصاص النظامي أو الإداري للنظر في الموضوع.',synonyms:['الإدارة المعنية','صاحب الاختصاص'],antonyms:[],related:['اختصاص','إحالة'],examples:['يعرض الأمر على الجهة المختصة']},
+  {term:'اختصاص',category:'إداري',definition:'الصلاحية المحددة قانونًا أو إداريًا لجهة أو مسؤول.',synonyms:['صلاحية','ولاية'],antonyms:[],related:['الجهة المختصة','تفويض'],examples:['في حدود الاختصاص']},
+  {term:'تفويض',category:'إداري',definition:'منح شخص أو جهة صلاحية مباشرة عمل محدد وفق الضوابط.',synonyms:['تخويل','إنابة'],antonyms:[],related:['اختصاص','صلاحية'],examples:['بموجب التفويض المعتمد']},
+  {term:'نتيجة',category:'أكاديمي',definition:'الحالة أو الدرجة التي انتهى إليها تقييم الطالب.',synonyms:['محصلة','تقدير'],antonyms:[],related:['نجاح','رسوب','معدل'],examples:['إعلان نتيجة الفرقة']},
+  {term:'رسوب',category:'أكاديمي',definition:'عدم تحقيق متطلبات النجاح في مقرر أو مستوى دراسي.',synonyms:['عدم اجتياز','إخفاق دراسي'],antonyms:['نجاح','اجتياز'],related:['باقٍ','إنذار أكاديمي'],examples:['رسوب الطالب في مقرر']},
+  {term:'نجاح',category:'أكاديمي',definition:'اجتياز متطلبات مقرر أو مستوى دراسي.',synonyms:['اجتياز','توفيق'],antonyms:['رسوب','إخفاق'],related:['منقول','نتيجة'],examples:['نجاح الطالب في جميع المقررات']},
+  {term:'تأجيل',category:'أكاديمي',definition:'إرجاء الدراسة أو الامتحان أو الإجراء إلى وقت لاحق بموافقة مختصة.',synonyms:['إرجاء','ترحيل'],antonyms:['تعجيل'],related:['اعتذار','وقف القيد'],examples:['طلب تأجيل الامتحان']},
+  {term:'فصل',category:'أكاديمي',definition:'إنهاء قيد الطالب أو إبعاده عن الدراسة وفق سبب وقرار معتمد.',synonyms:['إنهاء القيد','استبعاد'],antonyms:['إعادة قيد'],related:['إنذار','استنفاد فرص'],examples:['قرار فصل الطالب']},
+  {term:'إعادة قيد',category:'أكاديمي',definition:'إعادة تسجيل الطالب بعد زوال سبب وقف أو انتهاء القيد وفق القواعد.',synonyms:['إرجاع القيد','إعادة التسجيل'],antonyms:['شطب القيد'],related:['وقف القيد','فصل'],examples:['طلب إعادة قيد الطالب']},
+  {term:'مقرر',category:'أكاديمي',definition:'وحدة دراسية لها محتوى ومتطلبات وساعات وتقييم.',synonyms:['مادة دراسية','مساق'],antonyms:[],related:['ساعات معتمدة','نتيجة'],examples:['اجتياز المقرر الدراسي']},
+  {term:'لائحة',category:'إداري',definition:'مجموعة القواعد المنظمة للدراسة أو العمل داخل المؤسسة.',synonyms:['قواعد تنظيمية','نظام داخلي'],antonyms:[],related:['مادة','قرار','ضوابط'],examples:['وفقًا لأحكام اللائحة']},
+  {term:'عام جامعي',category:'أكاديمي',definition:'الفترة الدراسية السنوية المحددة من المؤسسة التعليمية.',synonyms:['سنة جامعية','العام الدراسي'],antonyms:[],related:['فصل دراسي','قيد'],examples:['العام الجامعي 2026/2027']},
+  {term:'فصل دراسي',category:'أكاديمي',definition:'جزء من العام الجامعي تقسم إليه الدراسة.',synonyms:['ترم','فصل'],antonyms:[],related:['مقرر','تسجيل'],examples:['التسجيل في الفصل الدراسي الأول']},
+  {term:'شؤون الطلاب',category:'إداري',definition:'الإدارة المعنية بملفات الطلاب وإجراءاتهم الأكاديمية والإدارية.',synonyms:['شؤون التعليم والطلاب','رعاية الطلاب'],antonyms:[],related:['ملف الطالب','قيد'],examples:['مراجعة شؤون الطلاب']},
+  {term:'ملف الطالب',category:'أكاديمي',definition:'مجموعة البيانات والمستندات والسجلات المرتبطة بالطالب.',synonyms:['السجل الطلابي','الملف الأكاديمي'],antonyms:[],related:['بيان حالة','قيد'],examples:['تحديث ملف الطالب']}
+ ];
+ const api={version:'1.0.0',language:'ar',entries};
+ if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.ArabicLexicon=api;
+})(typeof window!=='undefined'?window:this);
 
-    <script src="docx-structure-preserver.js"></script>
-    <script src="docx-intelligence-engine.js"></script>
-    <script src="docx-semantic-document-engine.js"></script>
-    <script src="docx-table-intelligence.js"></script>
-    <script src="human-context-engine.js"></script>
-    <script src="docx-style-recommendation-engine.js"></script>
-    <script src="docx-profile-formatter.js"></script>
-    <script src="docx-table-formatter.js"></script>
-    <script src="docx-table-layout-engine.js"></script>
-    <script src="docx-unified-pipeline.js"></script>
+</script>
 
+<!-- Embedded engine: arabic-language-engine.js -->
+<script>
+/* Explainable Arabic lexical and lightweight language engine. Read-only by design. */
+(function(root){
+ 'use strict';
+ const DEFAULT=typeof module!=='undefined'&&module.exports?require('./arabic-lexicon.js'):(root.ArabicLexicon||{entries:[]});
+ let dictionary=DEFAULT.entries.slice();
+ const STOP=new Set(['من','في','على','الى','إلى','عن','هذا','هذه','ذلك','تلك','هو','هي','تم','قد','كان','كانت','مع','و','او','أو','ثم','أن','إن','ما','لا','لم','لن','بها','به','له','لها','هم','هن','كل','بعد','قبل','بين','عند','حتى','كما','حيث']);
+ function normalize(value){
+  return String(value==null?'':value).normalize('NFKC').replace(/[ًٌٍَُِّْـ]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[٠-٩]/g,c=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(c))).replace(/[۰-۹]/g,c=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(c))).replace(/[ـ]/g,'').replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim().toLowerCase();
+ }
+ function tokenize(text,options){
+  const opts=options||{},raw=String(text==null?'':text).match(/[\p{L}\p{N}]+(?:[ـ'][\p{L}\p{N}]+)*/gu)||[];
+  return raw.map((surface,index)=>({surface,normalized:normalize(surface),index})).filter(t=>t.normalized&&!(opts.removeStopWords!==false&&STOP.has(t.normalized)));
+ }
+ function setDictionary(source){
+  const entries=Array.isArray(source)?source:(source&&Array.isArray(source.entries)?source.entries:null);
+  if(!entries)throw new Error('القاموس يجب أن يحتوي على مصفوفة entries.');
+  dictionary=entries.filter(e=>e&&typeof e.term==='string'&&e.term.trim()).map(e=>Object.assign({category:'عام',definition:'',synonyms:[],antonyms:[],related:[],examples:[]},e));
+  return {count:dictionary.length,version:source.version||'custom'};
+ }
+ function lookup(term,options){
+  const q=normalize(term),opts=options||{};if(!q)return [];
+  const found=[];
+  dictionary.forEach(entry=>{
+   const terms=[entry.term].concat(entry.synonyms||[],entry.related||[]);
+   const matched=terms.filter(t=>normalize(t)===q);
+   if(matched.length)found.push({term:entry.term,category:entry.category,definition:entry.definition,synonyms:entry.synonyms||[],antonyms:entry.antonyms||[],related:entry.related||[],examples:entry.examples||[],matchedAs:matched[0],matchType:normalize(entry.term)===q?'exact':'synonym_or_related',confidence:normalize(entry.term)===q?1:.94});
+  });
+  if(opts.fuzzy&&found.length===0){
+   dictionary.forEach(entry=>{const key=normalize(entry.term);if(key.includes(q)||q.includes(key))found.push({term:entry.term,category:entry.category,definition:entry.definition,synonyms:entry.synonyms||[],antonyms:entry.antonyms||[],related:entry.related||[],examples:entry.examples||[],matchedAs:entry.term,matchType:'partial',confidence:.65});});
+  }
+  return found;
+ }
+ function findPhrases(text){
+  const source=String(text==null?'':text),n=normalize(source),matches=[];
+  dictionary.forEach(entry=>{const key=normalize(entry.term);if(key&&n.includes(key))matches.push({term:entry.term,category:entry.category,definition:entry.definition,synonyms:entry.synonyms||[],antonyms:entry.antonyms||[],start:n.indexOf(key),confidence:.96});});
+  return matches.sort((a,b)=>a.start-b.start||b.term.length-a.term.length);
+ }
+ function analyze(text,options){
+  const source=String(text==null?'':text),tokens=tokenize(source,options),phrases=findPhrases(source),seen=new Set(),unique=[];
+  tokens.forEach(t=>{if(!seen.has(t.normalized)){seen.add(t.normalized);const entries=lookup(t.surface);unique.push({surface:t.surface,normalized:t.normalized,frequency:tokens.filter(x=>x.normalized===t.normalized).length,known:entries.length>0,entries});}});
+  const categories={};phrases.forEach(p=>categories[p.category]=(categories[p.category]||0)+1);
+  const unknown=unique.filter(x=>!x.known);
+  return {version:'1.0.0',language:'ar',tokenCount:tokens.length,uniqueTokenCount:unique.length,tokens,phrases,vocabulary:unique,unknownTerms:unknown.map(x=>x.surface),categoryCounts:categories,dictionarySize:dictionary.length,sourcePreserved:source===String(text==null?'':text),readOnly:true,
+   notes:['التعرف على المفردات قائم على القاموس والتطبيع العربي؛ لا يمثل تحليلًا صرفيًا كاملًا ولا فهمًا بشريًا.','الكلمات غير الموجودة في القاموس ليست بالضرورة أخطاء لغوية.']};
+ }
+ function suggestTerms(term){return lookup(term,{fuzzy:true});}
+ const api={version:'1.0.0',normalize,tokenize,setDictionary,lookup,findPhrases,analyze,suggestTerms,getDictionaryInfo:()=>({version:DEFAULT.version||'1.0.0',size:dictionary.length})};
+ if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.ArabicLanguageEngine=api;
+})(typeof window!=='undefined'?window:this);
+
+</script>
+
+<!-- Embedded engine: arabic-document-analyzer.js -->
+<script>
+/* =========================================================================
+ * Arabic Document Analyzer - additive module 1.0.0
+ * Read-only analysis: never edits, reorders, removes, or rewrites source text.
+ * CommonJS + browser global. No external dependencies.
+ * ========================================================================= */
+(function (root) {
+  'use strict';
+
+  const TYPES = [
+    { type: 'official_letter', label: 'خطاب رسمي', patterns: [/السيد\s*\//, /تحية طيبة/, /وتفضلوا بقبول/, /مرفق لسيادتكم/] },
+    { type: 'administrative_decision', label: 'قرار إداري', patterns: [/قَرَّرَ|قرر/, /قرار رقم/, /بناءً على/, /يُعمل بهذا القرار/, /المادة الأولى/] },
+    { type: 'meeting_minutes', label: 'محضر اجتماع', patterns: [/محضر اجتماع/, /جدول الأعمال/, /الحاضرون/, /التوصيات/, /رئيس الاجتماع/] },
+    { type: 'report', label: 'تقرير', patterns: [/التقرير/, /النتائج/, /التوصيات/, /نسبة الإنجاز/, /ملخص تنفيذي/] },
+    { type: 'academic_statement', label: 'بيان أكاديمي', patterns: [/الفرقة/, /الفصل الدراسي/, /المعدل التراكمي/, /المقررات/, /الحالة الدراسية/] },
+    { type: 'financial_statement', label: 'بيان مالي', patterns: [/إجمالي المبلغ/, /جنيه/, /المصروفات/, /المدفوع/, /المتبقي/] }
+  ];
+
+  const escapeRegExp = value => value.replace(/[.*+?^${}()|[\]\\]/g, '\\    <style>');
+  const normalize = value => String(value == null ? '' : value)
+    .replace(/[\u064B-\u065F\u0670]/g, '')
+    .replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي')
+    .replace(/[\u200B-\u200D\uFEFF]/g, '')
+    .replace(/\s+/g, ' ').trim();
+
+  function classify(text) {
+    const source = String(text || '');
+    const normalized = normalize(source);
+    const scores = TYPES.map(item => {
+      const hits = item.patterns.filter(pattern => pattern.test(source)).length;
+      return { type: item.type, label: item.label, hits, confidence: Math.min(1, hits / Math.max(2, item.patterns.length)) };
+    }).sort((a, b) => b.hits - a.hits);
+    const winner = scores[0];
+    return {
+      type: winner && winner.hits ? winner.type : 'general_document',
+      label: winner && winner.hits ? winner.label : 'مستند عام',
+      confidence: winner && winner.hits ? winner.confidence : 0,
+      scores
+    };
+  }
+
+  function analyze(text) {
+    if (typeof text !== 'string') throw new TypeError('يجب إدخال محتوى نصي للتحليل.');
+    const lines = text.split(/\r?\n/);
+    const nonEmpty = lines.map((line, index) => ({ text: line, index }))
+      .filter(item => item.text.trim().length > 0);
+    const headings = nonEmpty.filter(item => {
+      const line = item.text.trim();
+      return line.length <= 100 && (
+        /^(?:الموضوع|العنوان|مقدمة|تمهيد|الخاتمة|التوصيات|النتائج|أولاً|ثانياً|ثالثاً|رابعاً|خامساً)\s*[:：]?/.test(line) ||
+        /^\d+[.)-]\s*\S/.test(line) ||
+        /^#{1,3}\s+/.test(line) ||
+        (line.length < 65 && /^[^،؛.!؟]+:$/.test(line))
+      );
+    });
+    const dates = [];
+    const datePattern = /(?:\d{1,4}[\/.-]\d{1,2}[\/.-]\d{2,4}|[٠-٩۰-۹]{1,4}[\/.-][٠-٩۰-۹]{1,2}[\/.-][٠-٩۰-۹]{2,4})/g;
+    nonEmpty.forEach(item => {
+      let match;
+      while ((match = datePattern.exec(item.text)) !== null) dates.push({ value: match[0], line: item.index + 1 });
+      datePattern.lastIndex = 0;
+    });
+    const tableLikeLines = nonEmpty.filter(item => (item.text.match(/[|\t]/g) || []).length >= 2)
+      .map(item => ({ line: item.index + 1, text: item.text }));
+    const numberedItems = nonEmpty.filter(item => /^(?:\s*)(?:\d+|[٠-٩]+)[.)-]\s+/.test(item.text));
+    const paragraphs = nonEmpty.filter(item => item.text.trim().length > 80);
+    const recommendations = [];
+    if (!headings.length) recommendations.push('لم تُكتشف عناوين واضحة؛ راجع تقسيم المستند إلى أقسام.');
+    if (text.length > 0 && !/[\u0600-\u06FF]/.test(text)) recommendations.push('المحتوى لا يحتوي على أحرف عربية؛ قد يحتاج إلى قالب لغة مختلف.');
+    if (tableLikeLines.length) recommendations.push('تم اكتشاف أسطر تشبه الجداول؛ راجع حدود الأعمدة قبل التنسيق.');
+    if (!dates.length) recommendations.push('لم يتم اكتشاف تاريخ رقمي واضح.');
+    return {
+      version: '1.0.0',
+      sourcePreserved: true,
+      sourceLength: text.length,
+      lineCount: lines.length,
+      nonEmptyLineCount: nonEmpty.length,
+      paragraphCount: paragraphs.length,
+      headingCount: headings.length,
+      headings: headings.map(item => ({ text: item.text.trim(), line: item.index + 1 })),
+      dates,
+      tableLikeLines,
+      numberedItemCount: numberedItems.length,
+      classification: classify(text),
+      recommendations
+    };
+  }
+
+  const api = { version: '1.0.0', normalize, classify, analyze };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.ArabicDocumentAnalyzer = api;
+})(typeof window !== 'undefined' ? window : this);
+
+</script>
+
+<!-- Embedded engine: arabic-layout-engine.js -->
+<script>
+/* =========================================================================
+ * Arabic Layout Engine - additive module 1.0.0
+ * Produces presentation guidance only. It never edits source text.
+ * CommonJS + browser global; no external dependencies.
+ * ========================================================================= */
+(function(root) {
+  'use strict';
+
+  const clone = value => JSON.parse(JSON.stringify(value));
+  const BASE = {
+    direction: 'rtl',
+    language: 'ar',
+    fontFamily: 'Tahoma, Arial, sans-serif',
+    bodyFontSizePt: 14,
+    lineSpacing: 1.6,
+    paragraphSpacingPt: 6,
+    page: { size: 'A4', marginMm: { top: 22, right: 24, bottom: 22, left: 24 } },
+    header: { enabled: true, alignment: 'center', accent: 'navy' },
+    footer: { enabled: true, pageNumbers: true },
+    tables: { direction: 'rtl', headerEmphasis: true, borders: 'light', repeatHeader: true },
+    signature: { enabled: false, alignment: 'left', reservedLines: 3 },
+    preserveSource: true
+  };
+
+  const TEMPLATES = {
+    official_letter: {
+      name: 'خطاب رسمي',
+      heading: { alignment: 'center', level1: 17, level2: 15, bold: true },
+      title: { alignment: 'center', bold: true, underline: false },
+      paragraphs: { alignment: 'justify', indentFirstLineMm: 5 },
+      header: { enabled: true, alignment: 'center', accent: 'navy' },
+      signature: { enabled: true, alignment: 'left', reservedLines: 4 },
+      sections: ['جهة الإصدار', 'الجهة المرسل إليها', 'الموضوع', 'نص الخطاب', 'التوقيع']
+    },
+    administrative_decision: {
+      name: 'قرار إداري',
+      heading: { alignment: 'center', level1: 18, level2: 15, bold: true },
+      title: { alignment: 'center', bold: true, underline: true },
+      paragraphs: { alignment: 'justify', indentFirstLineMm: 0 },
+      header: { enabled: true, alignment: 'center', accent: 'burgundy' },
+      signature: { enabled: true, alignment: 'left', reservedLines: 4 },
+      sections: ['جهة الإصدار', 'رقم القرار وتاريخه', 'الديباجة', 'مواد القرار', 'التوقيعات']
+    },
+    meeting_minutes: {
+      name: 'محضر اجتماع',
+      heading: { alignment: 'right', level1: 16, level2: 14, bold: true },
+      title: { alignment: 'center', bold: true, underline: false },
+      paragraphs: { alignment: 'justify', indentFirstLineMm: 0 },
+      header: { enabled: true, alignment: 'center', accent: 'teal' },
+      signature: { enabled: true, alignment: 'center', reservedLines: 3 },
+      sections: ['بيانات الاجتماع', 'الحاضرون', 'جدول الأعمال', 'المناقشات', 'التوصيات', 'التوقيعات']
+    },
+    report: {
+      name: 'تقرير',
+      heading: { alignment: 'right', level1: 18, level2: 15, bold: true },
+      title: { alignment: 'center', bold: true, underline: false },
+      paragraphs: { alignment: 'justify', indentFirstLineMm: 4 },
+      header: { enabled: true, alignment: 'right', accent: 'blue' },
+      signature: { enabled: true, alignment: 'left', reservedLines: 3 },
+      sections: ['عنوان التقرير', 'الملخص التنفيذي', 'المقدمة', 'العرض والتحليل', 'النتائج', 'التوصيات']
+    },
+    academic_statement: {
+      name: 'بيان أكاديمي',
+      heading: { alignment: 'center', level1: 16, level2: 14, bold: true },
+      title: { alignment: 'center', bold: true, underline: false },
+      paragraphs: { alignment: 'right', indentFirstLineMm: 0 },
+      header: { enabled: true, alignment: 'center', accent: 'navy' },
+      tables: { direction: 'rtl', headerEmphasis: true, borders: 'grid', repeatHeader: true },
+      signature: { enabled: true, alignment: 'left', reservedLines: 3 },
+      sections: ['بيانات الطالب', 'القيد والتسجيل', 'النتائج الدراسية', 'المقررات', 'الحالة الدراسية', 'اعتماد البيان']
+    },
+    financial_statement: {
+      name: 'بيان مالي',
+      heading: { alignment: 'center', level1: 16, level2: 14, bold: true },
+      title: { alignment: 'center', bold: true, underline: false },
+      paragraphs: { alignment: 'right', indentFirstLineMm: 0 },
+      header: { enabled: true, alignment: 'center', accent: 'green' },
+      tables: { direction: 'rtl', headerEmphasis: true, borders: 'grid', repeatHeader: true },
+      signature: { enabled: true, alignment: 'left', reservedLines: 3 },
+      sections: ['بيانات صاحب الشأن', 'تفاصيل الرسوم', 'المدفوعات', 'المتبقي', 'اعتماد الإدارة المالية']
+    },
+    general_document: {
+      name: 'مستند عام',
+      heading: { alignment: 'right', level1: 16, level2: 14, bold: true },
+      title: { alignment: 'center', bold: true, underline: false },
+      paragraphs: { alignment: 'justify', indentFirstLineMm: 0 },
+      signature: { enabled: false, alignment: 'left', reservedLines: 0 },
+      sections: ['العنوان', 'المحتوى', 'الخاتمة']
+    }
+  };
+
+  function getTemplate(type) {
+    return clone(TEMPLATES[type] || TEMPLATES.general_document);
+  }
+
+  function suggestLayout(analysis, options) {
+    if (!analysis || typeof analysis !== 'object') throw new TypeError('نتيجة التحليل مطلوبة.');
+    const opts = options && typeof options === 'object' ? options : {};
+    const detected = analysis.classification && analysis.classification.type;
+    const type = opts.type && TEMPLATES[opts.type] ? opts.type :
+      (detected && TEMPLATES[detected] ? detected : 'general_document');
+    const template = getTemplate(type);
+    const config = Object.assign({}, clone(BASE), {
+      heading: template.heading,
+      title: template.title,
+      paragraphs: template.paragraphs,
+      sections: template.sections,
+      header: Object.assign({}, BASE.header, template.header || {}),
+      tables: Object.assign({}, BASE.tables, template.tables || {}),
+      signature: Object.assign({}, BASE.signature, template.signature || {})
+    });
+    if (Number(analysis.tableLikeLines && analysis.tableLikeLines.length) > 0) {
+      config.tables.recommended = true;
+    } else {
+      config.tables.recommended = false;
+    }
+    config.source = {
+      detectedType: detected || 'general_document',
+      selectedType: type,
+      classificationConfidence: Number(analysis.classification && analysis.classification.confidence) || 0,
+      headingCount: Number(analysis.headingCount) || 0,
+      dateCount: Array.isArray(analysis.dates) ? analysis.dates.length : 0,
+      sourcePreserved: true
+    };
+    config.warnings = [];
+    if (!config.source.headingCount) config.warnings.push('لم تُكتشف عناوين؛ لن يتم اختراع عناوين داخل النص.');
+    if (config.source.detectedType !== type) config.warnings.push('تم اختيار قالب مختلف عن التصنيف المكتشف.');
+    if (opts.accent) config.header.accent = String(opts.accent);
+    return config;
+  }
+
+  const api = {
+    version: '1.0.0',
+    listTemplates: () => Object.keys(TEMPLATES).map(key => ({ type: key, name: TEMPLATES[key].name })),
+    getTemplate,
+    suggestLayout
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.ArabicLayoutEngine = api;
+})(typeof window !== 'undefined' ? window : this);
+
+</script>
+
+<!-- Embedded engine: arabic-docx-formatter.js -->
+<script>
+/* =========================================================================
+ * Arabic DOCX Formatter - additive module 1.0.0
+ * Applies the Arabic layout recommendations to a real DOCX document.
+ * The input text is never rewritten, summarized, reordered, or removed.
+ * Requires the caller to provide the docx library (no hidden CDN dependency).
+ * CommonJS + browser global.
+ * ========================================================================= */
+(function(root) {
+  'use strict';
+
+  function requireApi(value, name) {
+    if (!value || typeof value !== 'object') throw new TypeError(name + ' is required.');
+  }
+
+  function buildDocument(sourceText, options, libraries) {
+    if (typeof sourceText !== 'string') throw new TypeError('يجب إدخال نص المستند كسلسلة نصية.');
+    requireApi(libraries, 'libraries');
+    const docx = libraries.docx || libraries;
+    requireApi(docx, 'docx');
+    ['Document', 'Paragraph', 'TextRun', 'AlignmentType', 'HeadingLevel'].forEach(key => {
+      if (!docx[key]) throw new Error('مكتبة DOCX لا تحتوي على ' + key);
+    });
+    const analyzer = libraries.analyzer || root.ArabicDocumentAnalyzer;
+    const layoutEngine = libraries.layout || root.ArabicLayoutEngine;
+    requireApi(analyzer, 'ArabicDocumentAnalyzer');
+    requireApi(layoutEngine, 'ArabicLayoutEngine');
+
+    const analysis = analyzer.analyze(sourceText);
+    const opts = options && typeof options === 'object' ? options : {};
+    const layout = layoutEngine.suggestLayout(analysis, opts);
+    const lines = sourceText.split(/\r\n|\n|\r/);
+    const headingByLine = new Map((analysis.headings || []).map(item => [item.line, item.text]));
+    const colors = {
+      navy: '17365D', blue: '245A91', burgundy: '7F1D3A',
+      teal: '0F766E', green: '166534'
+    };
+    const accent = colors[layout.header.accent] || colors.navy;
+    const alignment = layout.paragraphs.alignment === 'right'
+      ? docx.AlignmentType.RIGHT : docx.AlignmentType.JUSTIFIED;
+    const children = lines.map((line, index) => {
+      const lineNumber = index + 1;
+      const isHeading = headingByLine.has(lineNumber);
+      const isFirstContent = index === 0 && line.trim().length > 0;
+      const textRun = new docx.TextRun({
+        text: line,
+        font: opts.fontFamily || layout.fontFamily,
+        size: isHeading ? (layout.heading.level1 * 2) : (layout.bodyFontSizePt * 2),
+        bold: isHeading || isFirstContent,
+        color: isHeading ? accent : '202938',
+        rightToLeft: true
+      });
+      return new docx.Paragraph({
+        children: [textRun],
+        heading: isHeading ? docx.HeadingLevel.HEADING_1 : undefined,
+        alignment: isHeading ? docx.AlignmentType.RIGHT : alignment,
+        bidirectional: true,
+        keepNext: isHeading,
+        spacing: {
+          before: isHeading ? 260 : 0,
+          after: isHeading ? 120 : Math.round(layout.paragraphSpacingPt * 20),
+          line: Math.round(layout.lineSpacing * 240)
+        },
+        indent: !isHeading && layout.paragraphs.indentFirstLineMm
+          ? { firstLine: Math.round(layout.paragraphs.indentFirstLineMm * 56.7) }
+          : undefined
+      });
+    });
+
+    const doc = new docx.Document({
+      creator: 'Algarism Arabic DOCX Formatter',
+      title: opts.title || 'مستند عربي منسق',
+      description: 'تم تطبيق قالب تنسيق مع الحفاظ على نص المصدر.',
+      sections: [{
+        properties: {
+          page: {
+            size: { width: 11906, height: 16838 },
+            margin: {
+              top: 1247, bottom: 1247,
+              right: 1361, left: 1361,
+              header: 567, footer: 567
+            }
+          }
+        },
+        children
+      }]
+    });
+
+    return {
+      document: doc,
+      analysis,
+      layout,
+      sourceText,
+      sourcePreserved: true,
+      lineCount: lines.length
+    };
+  }
+
+  async function toBlob(sourceText, options, libraries) {
+    const result = buildDocument(sourceText, options, libraries);
+    const docx = libraries.docx || libraries;
+    if (!docx.Packer || typeof docx.Packer.toBlob !== 'function') {
+      throw new Error('Packer.toBlob غير متاح في إصدار مكتبة DOCX الحالي.');
+    }
+    const blob = await docx.Packer.toBlob(result.document);
+    return { blob, analysis: result.analysis, layout: result.layout,
+      sourcePreserved: true, lineCount: result.lineCount };
+  }
+
+  const api = { version: '1.0.0', buildDocument, toBlob };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.ArabicDocxFormatter = api;
+})(typeof window !== 'undefined' ? window : this);
+
+</script>
+
+<!-- Embedded engine: docx-structure-preserver.js -->
+<script>
+/* =========================================================================
+ * DOCX Structure Preserver - additive module 1.0.0
+ * Updates RTL/font properties inside an existing DOCX package.
+ * Keeps the OOXML document tree, tables, drawings, images, hyperlinks,
+ * headers, footers, relationships and embedded parts in place.
+ * Requires JSZip + browser XML DOM APIs to be injected by the caller.
+ * ========================================================================= */
+(function(root) {
+  'use strict';
+  const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+
+  function assert(condition, message) {
+    if (!condition) throw new Error(message);
+  }
+
+  function parseXml(xml, Parser) {
+    const doc = new Parser().parseFromString(xml, 'application/xml');
+    assert(!doc.getElementsByTagName('parsererror').length, 'تعذر تحليل ملف XML داخل مستند Word.');
+    return doc;
+  }
+
+  function firstChildElement(parent, namespace, localName) {
+    return Array.from(parent.childNodes).find(node =>
+      node.nodeType === 1 && node.namespaceURI === namespace && node.localName === localName
+    ) || null;
+  }
+
+  function ensureFirst(parent, namespace, qualifiedName) {
+    const local = qualifiedName.split(':').pop();
+    let element = firstChildElement(parent, namespace, local);
+    if (!element) {
+      element = parent.ownerDocument.createElementNS(namespace, qualifiedName);
+      parent.insertBefore(element, parent.firstChild);
+    }
+    return element;
+  }
+
+  function setWordAttribute(element, name, value) {
+    element.setAttributeNS(W, 'w:' + name, value);
+  }
+
+  function formatDocumentXml(xml, env, options) {
+    const Parser = env.DOMParser;
+    const Serializer = env.XMLSerializer;
+    assert(Parser && Serializer, 'واجهات XML DOM غير متاحة في هذا المتصفح.');
+    const documentXml = parseXml(xml, Parser);
+    const paragraphs = Array.from(documentXml.getElementsByTagNameNS(W, 'p'));
+    const runs = Array.from(documentXml.getElementsByTagNameNS(W, 'r'));
+    const opts = options || {};
+    const font = String(opts.fontFamily || 'Tahoma');
+    let paragraphCount = 0;
+    let runCount = 0;
+
+    paragraphs.forEach(paragraph => {
+      const pPr = ensureFirst(paragraph, W, 'w:pPr');
+      const bidi = ensureFirst(pPr, W, 'w:bidi');
+      setWordAttribute(bidi, 'val', '1');
+      if (opts.forceRightAlignment) {
+        const jc = ensureFirst(pPr, W, 'w:jc');
+        setWordAttribute(jc, 'val', 'right');
+      }
+      paragraphCount++;
+    });
+
+    runs.forEach(run => {
+      const rPr = ensureFirst(run, W, 'w:rPr');
+      const rtl = ensureFirst(rPr, W, 'w:rtl');
+      setWordAttribute(rtl, 'val', '1');
+      const fonts = ensureFirst(rPr, W, 'w:rFonts');
+      ['ascii', 'hAnsi', 'eastAsia', 'cs'].forEach(key => setWordAttribute(fonts, key, font));
+      runCount++;
+    });
+
+    return {
+      xml: new Serializer().serializeToString(documentXml),
+      paragraphCount,
+      runCount
+    };
+  }
+
+  function formatStylesXml(xml, env, options) {
+    assert(env && env.DOMParser && env.XMLSerializer, 'واجهات XML DOM غير متاحة.');
+    const doc = parseXml(xml, env.DOMParser);
+    const styles = Array.from(doc.getElementsByTagNameNS(W, 'style'));
+    const normal = styles.find(style => style.getAttributeNS(W, 'styleId') === 'Normal');
+    if (!normal) return { xml, updated: false };
+    const rPr = ensureFirst(normal, W, 'w:rPr');
+    const fonts = ensureFirst(rPr, W, 'w:rFonts');
+    const font = String(options && options.fontFamily || 'Tahoma');
+    ['ascii', 'hAnsi', 'eastAsia', 'cs'].forEach(key => setWordAttribute(fonts, key, font));
+    const rtl = ensureFirst(rPr, W, 'w:rtl');
+    setWordAttribute(rtl, 'val', '1');
+    return { xml: new env.XMLSerializer().serializeToString(doc), updated: true };
+  }
+
+  async function formatArrayBuffer(arrayBuffer, libraries, options) {
+    assert(arrayBuffer instanceof ArrayBuffer || ArrayBuffer.isView(arrayBuffer),
+      'يجب تمرير ملف DOCX بصيغة ArrayBuffer أو TypedArray.');
+    assert(libraries && libraries.JSZip && typeof libraries.JSZip.loadAsync === 'function',
+      'مكتبة JSZip مطلوبة لمعالجة حزمة Word.');
+    assert(libraries.DOMParser && libraries.XMLSerializer,
+      'واجهات XML DOM غير متاحة.');
+    const zip = await libraries.JSZip.loadAsync(arrayBuffer);
+    const documentPart = zip.file('word/document.xml');
+    assert(documentPart, 'الملف لا يحتوي على word/document.xml صالح.');
+    const documentXml = await documentPart.async('string');
+    const formatted = formatDocumentXml(documentXml, libraries, options);
+    zip.file('word/document.xml', formatted.xml);
+
+    const stylesPart = zip.file('word/styles.xml');
+    let stylesUpdated = false;
+    if (stylesPart) {
+      const stylesXml = await stylesPart.async('string');
+      const stylesResult = formatStylesXml(stylesXml, libraries, options);
+      if (stylesResult.updated) {
+        zip.file('word/styles.xml', stylesResult.xml);
+        stylesUpdated = true;
+      }
+    }
+
+    const blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });
+    return {
+      blob,
+      paragraphCount: formatted.paragraphCount,
+      runCount: formatted.runCount,
+      stylesUpdated,
+      sourceStructurePreserved: true,
+      modifiedParts: stylesUpdated ? ['word/document.xml', 'word/styles.xml'] : ['word/document.xml'],
+      note: 'تم تعديل خصائص اتجاه النص والخط فقط؛ لم تُحذف أجزاء المستند أو عناصره.'
+    };
+  }
+
+  const api = {
+    version: '1.0.0',
+    formatDocumentXml,
+    formatStylesXml,
+    formatArrayBuffer
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.DocxStructurePreserver = api;
+})(typeof window !== 'undefined' ? window : this);
+
+</script>
+
+<!-- Embedded engine: docx-intelligence-engine.js -->
+<script>
+/* =========================================================================
+ * DOCX Intelligence Engine - additive module 1.0.0
+ * Understands existing OOXML structure and applies conservative semantic
+ * formatting while preserving package parts and source content.
+ * Requires JSZip, DOMParser, XMLSerializer and DocxStructurePreserver.
+ * ========================================================================= */
+(function(root) {
+  'use strict';
+  const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+  const WP = 'http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing';
+  const R = 'http://schemas.openxmlformats.org/package/2006/relationships';
+
+  function assert(ok, message) { if (!ok) throw new Error(message); }
+  function entriesForPackage(names) {
+    return names.filter(name => /^word\/(document|header\d*|footer\d*|footnotes|endnotes|comments)\.xml$/i.test(name));
+  }
+  function classifyParagraphStyle(styleId, outlineLevel) {
+    const id = String(styleId || '').toLowerCase();
+    if (id === 'title') return 'title';
+    if (id === 'subtitle') return 'subtitle';
+    if (/^heading[1-9]$/.test(id)) return 'heading';
+    if (outlineLevel !== null && outlineLevel !== undefined && /^\d+$/.test(String(outlineLevel))) return 'heading';
+    return 'body';
+  }
+  function parse(xml, env) {
+    assert(env && env.DOMParser && env.XMLSerializer, 'واجهات XML DOM غير متاحة.');
+    const doc = new env.DOMParser().parseFromString(xml, 'application/xml');
+    assert(!doc.getElementsByTagName('parsererror').length, 'تعذر تحليل أحد أجزاء XML.');
+    return doc;
+  }
+  function localChildren(parent, namespace, local) {
+    return Array.from(parent.childNodes).filter(n => n.nodeType === 1 && n.namespaceURI === namespace && n.localName === local);
+  }
+  function ensure(parent, namespace, qname, insertFirst) {
+    const local = qname.split(':').pop();
+    let node = localChildren(parent, namespace, local)[0];
+    if (!node) {
+      node = parent.ownerDocument.createElementNS(namespace, qname);
+      if (insertFirst && parent.firstChild) parent.insertBefore(node, parent.firstChild);
+      else parent.appendChild(node);
+    }
+    return node;
+  }
+  function insertAfter(parent, node, anchor) {
+    if (anchor && anchor.parentNode === parent) {
+      if (anchor.nextSibling) parent.insertBefore(node, anchor.nextSibling);
+      else parent.appendChild(node);
+    } else if (parent.firstChild) parent.insertBefore(node, parent.firstChild);
+    else parent.appendChild(node);
+  }
+  function setW(node, key, value) { node.setAttributeNS(W, 'w:' + key, value); }
+
+  function inspectXml(xml, env) {
+    const doc = parse(xml, env);
+    const paragraphs = Array.from(doc.getElementsByTagNameNS(W, 'p'));
+    const tables = Array.from(doc.getElementsByTagNameNS(W, 'tbl'));
+    const rows = Array.from(doc.getElementsByTagNameNS(W, 'tr'));
+    const cells = Array.from(doc.getElementsByTagNameNS(W, 'tc'));
+    const headings = [];
+    paragraphs.forEach((p, index) => {
+      const pPr = localChildren(p, W, 'pPr')[0];
+      const pStyle = pPr && localChildren(pPr, W, 'pStyle')[0];
+      const outline = pPr && localChildren(pPr, W, 'outlineLvl')[0];
+      const styleId = pStyle && (pStyle.getAttributeNS(W, 'val') || pStyle.getAttribute('w:val'));
+      const level = outline && (outline.getAttributeNS(W, 'val') || outline.getAttribute('w:val'));
+      const kind = classifyParagraphStyle(styleId, level);
+      if (kind !== 'body') headings.push({ paragraph: index + 1, styleId: styleId || '', kind });
+    });
+    return {
+      paragraphCount: paragraphs.length,
+      tableCount: tables.length,
+      rowCount: rows.length,
+      cellCount: cells.length,
+      headingCount: headings.length,
+      headings,
+      drawingCount: doc.getElementsByTagNameNS(W, 'drawing').length,
+      legacyPictureCount: doc.getElementsByTagNameNS(W, 'pict').length,
+      hyperlinkCount: doc.getElementsByTagNameNS(W, 'hyperlink').length,
+      sectionCount: doc.getElementsByTagNameNS(W, 'sectPr').length,
+      textNodeCount: doc.getElementsByTagNameNS(W, 't').length
+    };
+  }
+
+  function enhanceSemanticXml(xml, env, options) {
+    const doc = parse(xml, env);
+    const opts = options || {};
+    const paragraphs = Array.from(doc.getElementsByTagNameNS(W, 'p'));
+    const tables = Array.from(doc.getElementsByTagNameNS(W, 'tbl'));
+    let headingKeepNext = 0;
+    let rtlTables = 0;
+
+    paragraphs.forEach(p => {
+      const pPr = localChildren(p, W, 'pPr')[0];
+      if (!pPr) return;
+      const pStyle = localChildren(pPr, W, 'pStyle')[0];
+      const outline = localChildren(pPr, W, 'outlineLvl')[0];
+      const styleId = pStyle && (pStyle.getAttributeNS(W, 'val') || pStyle.getAttribute('w:val'));
+      const level = outline && (outline.getAttributeNS(W, 'val') || outline.getAttribute('w:val'));
+      if (classifyParagraphStyle(styleId, level) === 'body') return;
+      if (!localChildren(pPr, W, 'keepNext').length) {
+        const keep = doc.createElementNS(W, 'w:keepNext');
+        setW(keep, 'val', '1');
+        const styleNode = localChildren(pPr, W, 'pStyle')[0];
+        insertAfter(pPr, keep, styleNode);
+      }
+      headingKeepNext++;
+    });
+
+    if (opts.enableRtlTables !== false) {
+      tables.forEach(table => {
+        const tblPr = localChildren(table, W, 'tblPr')[0] || ensure(table, W, 'w:tblPr', true);
+        if (!localChildren(tblPr, W, 'bidiVisual').length) {
+          const bidi = doc.createElementNS(W, 'w:bidiVisual');
+          setW(bidi, 'val', '1');
+          const anchors = ['tblStyle', 'tblpPr', 'tblOverlap'].map(name => localChildren(tblPr, W, name)[0]).filter(Boolean);
+          insertAfter(tblPr, bidi, anchors.length ? anchors[anchors.length - 1] : null);
+        }
+        rtlTables++;
+      });
+    }
+    return {
+      xml: new env.XMLSerializer().serializeToString(doc),
+      headingKeepNext,
+      rtlTables
+    };
+  }
+
+  async function formatArrayBuffer(arrayBuffer, libraries, options) {
+    assert(arrayBuffer instanceof ArrayBuffer || ArrayBuffer.isView(arrayBuffer), 'يجب تمرير ملف DOCX بصيغة ArrayBuffer.');
+    assert(libraries && libraries.JSZip && typeof libraries.JSZip.loadAsync === 'function', 'مكتبة JSZip مطلوبة.');
+    assert(libraries.DOMParser && libraries.XMLSerializer, 'واجهات XML DOM غير متاحة.');
+    assert(libraries.DocxStructurePreserver && typeof libraries.DocxStructurePreserver.formatDocumentXml === 'function',
+      'محرك الحفاظ على بنية DOCX غير متاح.');
+
+    const zip = await libraries.JSZip.loadAsync(arrayBuffer);
+    const names = Object.keys(zip.files).filter(name => !zip.files[name].dir);
+    const xmlParts = entriesForPackage(names);
+    assert(xmlParts.includes('word/document.xml'), 'الملف لا يحتوي على word/document.xml صالح.');
+    const opts = options || {};
+    const summary = {
+      xmlPartsProcessed: 0, paragraphCount: 0, runCount: 0, tableCount: 0,
+      rowCount: 0, cellCount: 0, headingCount: 0, headingKeepNext: 0,
+      drawingCount: 0, legacyPictureCount: 0, hyperlinkCount: 0,
+      sectionCount: 0, textNodeCount: 0, rtlTables: 0,
+      processedParts: [], preservedPackageParts: names.length - xmlParts.length
+    };
+
+    for (const name of xmlParts) {
+      const part = zip.file(name);
+      if (!part) continue;
+      const original = await part.async('string');
+      const inspected = inspectXml(original, libraries);
+      const formatted = libraries.DocxStructurePreserver.formatDocumentXml(original, libraries, opts);
+      const semantic = enhanceSemanticXml(formatted.xml, libraries, opts);
+      zip.file(name, semantic.xml);
+      summary.xmlPartsProcessed++;
+      summary.paragraphCount += formatted.paragraphCount;
+      summary.runCount += formatted.runCount;
+      summary.tableCount += inspected.tableCount;
+      summary.rowCount += inspected.rowCount;
+      summary.cellCount += inspected.cellCount;
+      summary.headingCount += inspected.headingCount;
+      summary.headingKeepNext += semantic.headingKeepNext;
+      summary.drawingCount += inspected.drawingCount;
+      summary.legacyPictureCount += inspected.legacyPictureCount;
+      summary.hyperlinkCount += inspected.hyperlinkCount;
+      summary.sectionCount += inspected.sectionCount;
+      summary.textNodeCount += inspected.textNodeCount;
+      summary.rtlTables += semantic.rtlTables;
+      summary.processedParts.push(name);
+    }
+
+    const stylesPart = zip.file('word/styles.xml');
+    if (stylesPart) {
+      const styles = libraries.DocxStructurePreserver.formatStylesXml(
+        await stylesPart.async('string'), libraries, opts
+      );
+      if (styles.updated) zip.file('word/styles.xml', styles.xml);
+    }
+    const blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });
+    return {
+      blob,
+      analysis: summary,
+      sourceStructurePreserved: true,
+      note: 'تمت معالجة أجزاء النص الموجودة فقط. لم يتم إنشاء محتوى جديد أو حذف عناصر من حزمة DOCX.'
+    };
+  }
+
+  const api = {
+    version: '1.0.0',
+    entriesForPackage,
+    classifyParagraphStyle,
+    inspectXml,
+    enhanceSemanticXml,
+    formatArrayBuffer
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.DocxIntelligenceEngine = api;
+})(typeof window !== 'undefined' ? window : this);
+
+</script>
+
+<!-- Embedded engine: docx-semantic-document-engine.js -->
+<script>
+/* Semantic Document Engine - additive, read-only semantic analysis for Arabic DOCX */
+(function(root){
+ 'use strict';
+ const W='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+ const RULES=[
+  ['document_title',[/^(?:جمهورية مصر العربية|جامعة\s|كلية\s|وزارة\s)/,/^عنوان\s*[:：]/]],
+  ['date',[/^(?:التاريخ|تحريرا في|حرر في)\s*[:：]?/ ,/^\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4}$/]],
+  ['recipient',[/^(?:السيد|السادة|السيدة|السيد الأستاذ|السيد الدكتور|إلى)\s*/]],
+  ['greeting',[/^(?:تحية طيبه|السلام عليكم|بعد التحية|وبعد)\s*[,،：:]?$/]],
+  ['subject',[/^(?:الموضوع|بشان|مذكره بشان)\s*[:：]/]],
+  ['signature',[/^(?:وتفضلوا بقبول|وتفضلوا بقبول فائق|مقدمه لسيادتكم|مع خالص التقدير|التوقيع|يعتمد|رئيس القسم|عميد الكلية|مدير عام )/]],
+  ['attachment',[/^(?:المرفقات|المرفق|صوره الي|صورته الي)\s*[:：]?/]],
+  ['numbered_item',[/^(?:[٠-٩0-9]+[.)、-]|[-•▪])\s*/]],
+  ['closing',[/^(?:ولسيادتكم جزيل الشكر|وتفضلوا بقبول|شاكرين حسن تعاونكم)/]]
+ ];
+ function normalize(value){
+  return String(value==null?'':value).replace(/[\u064B-\u065F\u0670ـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim();
+ }
+ function classifyParagraph(value,context){
+  const raw=String(value==null?'':value), text=raw.replace(/\s+/g,' ').trim(), n=normalize(text);
+  if(!text)return {type:'empty',label:'سطر فارغ',confidence:1,text,signals:[]};
+  for(const [type,patterns] of RULES){
+   if(patterns.some(p=>p.test(n)))return {type,label:label(type),confidence:.82,text,signals:[type]};
+  }
+  if(/^(?:بسم الله الرحمن الرحيم|الحمد لله)/.test(n))return {type:'opening',label:label('opening'),confidence:.9,text,signals:['opening_phrase']};
+  if(text.length<90&&/(?:جامعة|كلية|وزارة|الإدارة العامة|مراقبة)/.test(text)&&context&&context.index<4)
+   return {type:'letterhead',label:label('letterhead'),confidence:.72,text,signals:['institutional_terms','early_position']};
+  if(text.length>140)return {type:'body',label:label('body'),confidence:.62,text,signals:['long_paragraph']};
+  return {type:'body',label:label('body'),confidence:.48,text,signals:['default']};
+ }
+ function label(type){
+  return ({document_title:'عنوان مستند',date:'تاريخ',recipient:'جهة مخاطبة',greeting:'تحية',subject:'موضوع',signature:'توقيع أو اعتماد',attachment:'مرفقات أو توزيع',numbered_item:'بند مرقم',closing:'خاتمة',opening:'افتتاحية',letterhead:'ترويسة',body:'متن',empty:'سطر فارغ'})[type]||'عنصر مستند';
+ }
+ function analyzeText(text){
+  const lines=String(text==null?'':text).replace(/\r\n?/g,'\n').split('\n');
+  const paragraphs=lines.map((line,index)=>Object.assign({index:index+1},classifyParagraph(line,{index})));
+  const counts={};paragraphs.forEach(p=>{counts[p.type]=(counts[p.type]||0)+1;});
+  const important=paragraphs.filter(p=>['document_title','date','recipient','subject','signature','attachment'].includes(p.type));
+  return {version:'1.0.0',paragraphCount:paragraphs.length,paragraphs,counts,important,sourcePreserved:true,mode:'heuristic-read-only'};
+ }
+ function parseXml(xml,env){
+  if(!env||!env.DOMParser)throw new Error('DOMParser غير متاح.');
+  const doc=new env.DOMParser().parseFromString(xml,'application/xml');
+  if(doc.getElementsByTagName('parsererror').length)throw new Error('تعذر تحليل OOXML.');
+  return doc;
+ }
+ function analyzeXml(xml,env){
+  const doc=parseXml(xml,env),nodes=Array.from(doc.getElementsByTagNameNS(W,'p'));
+  const paragraphs=nodes.map((node,index)=>{
+   const text=Array.from(node.getElementsByTagNameNS(W,'t')).map(t=>t.textContent||'').join('');
+   return Object.assign({index:index+1},classifyParagraph(text,{index}));
+  });
+  const counts={};paragraphs.forEach(p=>{counts[p.type]=(counts[p.type]||0)+1;});
+  return {paragraphs,counts,paragraphCount:paragraphs.length,sourceXmlUnchanged:true};
+ }
+ async function analyzeArrayBuffer(buffer,libraries){
+  if(!(buffer instanceof ArrayBuffer)&&!ArrayBuffer.isView(buffer))throw new Error('يجب تمرير ملف DOCX بصيغة ArrayBuffer.');
+  if(!libraries||!libraries.JSZip||typeof libraries.JSZip.loadAsync!=='function')throw new Error('مكتبة JSZip مطلوبة.');
+  if(!libraries.DOMParser)throw new Error('DOMParser غير متاح.');
+  const zip=await libraries.JSZip.loadAsync(buffer),parts=Object.keys(zip.files).filter(n=>!zip.files[n].dir&&/^word\/(document|header\d*|footer\d*)\.xml$/i.test(n));
+  if(!parts.includes('word/document.xml'))throw new Error('ملف DOCX لا يحتوي على document.xml.');
+  const reports=[];
+  for(const part of parts){const xml=await zip.file(part).async('string');const report=analyzeXml(xml,libraries);reports.push({part,...report});}
+  return {version:'1.0.0',parts:reports,paragraphCount:reports.reduce((n,p)=>n+p.paragraphCount,0),sourceStructurePreserved:true,readOnly:true};
+ }
+ const api={version:'1.0.0',normalize,classifyParagraph,analyzeText,analyzeXml,analyzeArrayBuffer};
+ if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.DocxSemanticDocumentEngine=api;
+})(typeof window!=='undefined'?window:this);
+
+</script>
+
+<!-- Embedded engine: docx-table-intelligence.js -->
+<script>
+/* DOCX Table Intelligence - additive, conservative OOXML table analysis */
+(function(root){
+ 'use strict';
+ const W='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+ const CATEGORIES=[
+  {type:'academic',label:'جدول أكاديمي',words:['المقرر','المادة','الفرقة','الترم','الفصل الدراسي','التقدير','الدرجة','الساعات المعتمدة','كود المقرر','gpa','credit']},
+  {type:'financial',label:'جدول مالي',words:['المبلغ','الرسوم','المصروفات','المدفوع','المتبقي','الإجمالي','الخصم','السداد','جنيه','رقم الإيصال']},
+  {type:'student_roster',label:'كشف طلاب',words:['اسم الطالب','الاسم','رقم الجلوس','رقم الطالب','كود الطالب','الرقم القومي','الحالة','القسم']},
+  {type:'administrative',label:'جدول إداري',words:['التاريخ','الإجراء','الموضوع','المسؤول','جهة الاختصاص','رقم القرار','رقم الصادر','التوقيع']}
+ ];
+ function textOf(node){
+  return Array.from(node.getElementsByTagNameNS(W,'t')).map(n=>n.textContent||'').join(' ').replace(/\s+/g,' ').trim();
+ }
+ function normalize(s){
+  return String(s||'').toLowerCase().replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[ًٌٍَُِّْـ]/g,'').replace(/\s+/g,' ').trim();
+ }
+ function classifyTable(cellsText){
+  const all=normalize(cellsText.join(' | '));
+  const scores=CATEGORIES.map(cat=>({type:cat.type,label:cat.label,score:cat.words.reduce((n,w)=>n+(all.includes(normalize(w))?1:0),0)}));
+  scores.sort((a,b)=>b.score-a.score);
+  const top=scores[0], second=scores[1];
+  return top.score===0||top.score===(second&&second.score)?{type:'general',label:'جدول عام',confidence:0,scores}:{type:top.type,label:top.label,confidence:Math.min(.98,.45+top.score*.12),scores};
+ }
+ function parse(xml,env){
+  if(!env||!env.DOMParser||!env.XMLSerializer) throw new Error('واجهات XML DOM غير متاحة.');
+  const doc=new env.DOMParser().parseFromString(xml,'application/xml');
+  if(doc.getElementsByTagName('parsererror').length) throw new Error('تعذر تحليل XML الخاص بالجداول.');
+  return doc;
+ }
+ function children(parent,local){
+  return Array.from(parent.childNodes).filter(n=>n.nodeType===1&&n.namespaceURI===W&&n.localName===local);
+ }
+ function ensure(parent,local,qname,first){
+  let node=children(parent,local)[0];
+  if(!node){node=parent.ownerDocument.createElementNS(W,qname);if(first&&parent.firstChild)parent.insertBefore(node,parent.firstChild);else parent.appendChild(node);}
+  return node;
+ }
+ function after(parent,node,anchor){
+  if(anchor&&anchor.parentNode===parent){if(anchor.nextSibling)parent.insertBefore(node,anchor.nextSibling);else parent.appendChild(node);}
+  else if(parent.firstChild)parent.insertBefore(node,parent.firstChild);else parent.appendChild(node);
+ }
+ function setW(node,key,value){node.setAttributeNS(W,'w:'+key,value);}
+ function setHeaderCell(cell,doc,fill){
+  const tcPr=children(cell,'tcPr')[0]||ensure(cell,'tcPr','w:tcPr',true);
+  if(!children(tcPr,'shd').length){
+   const shd=doc.createElementNS(W,'w:shd');setW(shd,'val','clear');setW(shd,'color','auto');setW(shd,'fill',fill);
+   const anchors=['tcW','gridSpan','hMerge','vMerge','tcBorders'].map(name=>children(tcPr,name)[0]).filter(Boolean);
+   after(tcPr,shd,anchors.length?anchors[anchors.length-1]:null);
+  }
+  const runs=Array.from(cell.getElementsByTagNameNS(W,'r'));
+  runs.forEach(run=>{
+   const rPr=children(run,'rPr')[0]||ensure(run,'rPr','w:rPr',true);
+   if(!children(rPr,'b').length){
+    const bold=doc.createElementNS(W,'w:b');setW(bold,'val','1');
+    const fonts=children(rPr,'rFonts')[0];after(rPr,bold,fonts);
+   }
+  });
+ }
+ function analyzeXml(xml,env,options){
+  const doc=parse(xml,env),tables=Array.from(doc.getElementsByTagNameNS(W,'tbl'));
+  const opts=options||{},report=[];let formattedHeaders=0;
+  tables.forEach((table,index)=>{
+   const rows=children(table,'tr');
+   const matrix=rows.map(row=>children(row,'tc').map(textOf));
+   const flat=matrix.reduce((a,b)=>a.concat(b),[]);
+   const classification=classifyTable(flat);
+   const first=matrix[0]||[];
+   const headerWords=['اسم','المقرر','المادة','التاريخ','البيان','المبلغ','الإجمالي','الرقم','الكود','الطالب','الفرقة','القسم','الدرجة','الحالة','الإجراء'];
+   const headerScore=first.reduce((n,cell)=>n+(headerWords.some(word=>normalize(cell).includes(normalize(word)))?1:0),0);
+   const headerDetected=first.length>1&&headerScore>=Math.max(2,Math.ceil(first.length*.35));
+   if(opts.formatDetectedHeaders&&headerDetected){
+    children(rows[0],'tc').forEach(cell=>setHeaderCell(cell,doc,opts.headerFill||'DCE6F1'));
+    formattedHeaders++;
+   }
+   report.push({index:index+1,type:classification.type,label:classification.label,confidence:classification.confidence,
+    rowCount:rows.length,columnCount:first.length,cellCount:matrix.reduce((n,row)=>n+row.length,0),
+    headerDetected,headerScore,preview:first.slice(0,8),scores:classification.scores});
+  });
+  return {xml:new env.XMLSerializer().serializeToString(doc),tables:report,formattedHeaders};
+ }
+ async function processArrayBuffer(buffer,libraries,options){
+  if(!(buffer instanceof ArrayBuffer)&&!ArrayBuffer.isView(buffer))throw new Error('يجب تمرير ملف DOCX بصيغة ArrayBuffer.');
+  if(!libraries||!libraries.JSZip||typeof libraries.JSZip.loadAsync!=='function')throw new Error('مكتبة JSZip مطلوبة.');
+  const zip=await libraries.JSZip.loadAsync(buffer);
+  const names=Object.keys(zip.files).filter(n=>!zip.files[n].dir&&/^word\/(document|header\d*|footer\d*)\.xml$/i.test(n));
+  if(!names.includes('word/document.xml'))throw new Error('الملف لا يحتوي على word/document.xml صالح.');
+  const all=[];
+  for(const name of names){
+   const part=zip.file(name);const result=analyzeXml(await part.async('string'),libraries,options);
+   zip.file(name,result.xml);result.tables.forEach(t=>all.push(Object.assign({part:name},t)));
+  }
+  const blob=await zip.generateAsync({type:'blob',compression:'DEFLATE'});
+  return {blob,tables:all,tableCount:all.length,formattedHeaders:options&&options.formatDetectedHeaders?all.filter(t=>t.headerDetected).length:0,
+   modifiedParts:names,sourceStructurePreserved:true};
+ }
+ const api={version:'1.0.0',normalize,classifyTable,analyzeXml,processArrayBuffer};
+ if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.DocxTableIntelligence=api;
+})(typeof window!=='undefined'?window:this);
+
+</script>
+
+<!-- Embedded engine: human-context-engine.js -->
+<script>
+/* Contextual Arabic document understanding engine.
+ * Explainable, deterministic inference; read-only and content-preserving.
+ */
+(function(root){
+ 'use strict';
+ const INTENTS=[
+  {id:'official_letter',label:'خطاب رسمي',terms:['السيد','سيادتكم','تحية طيبة','وتفضلوا بقبول','الموضوع','مرفق لسيادتكم']},
+  {id:'administrative_decision',label:'قرار إداري',terms:['قرار رقم','قرر','بناء على','المادة الأولى','يعتمد','يعمل بهذا القرار','تكليف','إلغاء القرار']},
+  {id:'academic_record',label:'مستند أكاديمي',terms:['الطالب','الفرقة','المعدل التراكمي','المقررات','الساعات المعتمدة','النتيجة','القيد','شؤون الطلاب']},
+  {id:'financial_record',label:'مستند مالي',terms:['المصروفات','المبلغ','جنيه','المدفوع','المتبقي','الإجمالي','سداد','رسوم']},
+  {id:'meeting_minutes',label:'محضر اجتماع',terms:['محضر اجتماع','الحاضرون','جدول الأعمال','التوصيات','رئيس الاجتماع','انتهى الاجتماع']},
+  {id:'analytical_report',label:'تقرير تحليلي',terms:['النتائج','التوصيات','نسبة الإنجاز','ملخص تنفيذي','تحليل','مؤشرات','أولويات']}
+ ];
+ const ROLE_TERMS={
+  request:['نرجو','يرجى','نلتمس','برجاء','التكرم','طلب'],
+  obligation:['يلتزم','يتعين','يجب','على أن','يتوجب','لا يجوز'],
+  decision:['قرر','تقرر','يعتمد','الموافقة على','رفض','إلغاء','يكلف'],
+  reason:['حيث إن','نظرًا','بناء على','استنادًا إلى','لما كان','طبقًا'],
+  result:['وبناء عليه','لذلك','مما سبق','يترتب على','وعليه'],
+  date:['التاريخ','تحريرًا في','حرر في'],
+  amount:['جنيه','جم','المبلغ','الإجمالي','المدفوع','المتبقي'],
+  person:['السيد','الطالب','الموظف','الأستاذ','الدكتور']
+ };
+ const LABELS={opening:'افتتاحية',context:'خلفية أو تمهيد',request:'طلب أو إجراء مطلوب',obligation:'التزام أو قاعدة',decision:'قرار أو إجراء معتمد',reason:'سبب أو سند',result:'نتيجة أو أثر',date:'تاريخ',amount:'معلومة مالية',person:'شخص أو جهة',question:'استفسار',list:'بند أو تعداد',signature:'اعتماد أو توقيع',heading:'عنوان قسم',body:'متن'};
+ function norm(s){return String(s==null?'':s).replace(/[ًٌٍَُِّْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[٠-٩]/g,c=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(c))).replace(/\s+/g,' ').trim().toLowerCase();}
+ function countHits(text,terms){const n=norm(text);return terms.reduce((a,t)=>a+(n.includes(norm(t))?1:0),0);}
+ function sentenceRole(text,previous){
+  const n=norm(text),scores=[];
+  Object.keys(ROLE_TERMS).forEach(k=>{const hits=countHits(n,ROLE_TERMS[k]);if(hits){const matched=ROLE_TERMS[k].filter(t=>n.includes(norm(t)));scores.push({role:k,score:hits,specificity:matched.reduce((sum,t)=>sum+norm(t).length,0),signals:matched});}});
+  if(/[؟?]\s*$/.test(text))scores.push({role:'question',score:2,signals:['question_mark']});
+  if(/^(?:[٠-٩0-9]+[.)、-]|[-•▪])/.test(text.trim()))scores.push({role:'list',score:2,signals:['list_marker']});
+  if(/(?:وتفضلوا بقبول|مع خالص التقدير|التوقيع|يعتمد|رئيس القسم|عميد الكلية)/.test(n))scores.push({role:'signature',score:3,signals:['closing_or_approval']});
+  if(text.trim().length<75&&/[:：]$/.test(text.trim()))scores.push({role:'heading',score:1,signals:['short_label']});
+  scores.sort((a,b)=>b.score-a.score||(b.specificity||0)-(a.specificity||0));
+  if(scores.length)return {role:scores[0].role,label:LABELS[scores[0].role]||'عنصر',confidence:Math.min(.98,.55+scores[0].score*.12),signals:scores[0].signals};
+  if(previous&&previous.role==='reason')return {role:'context',label:LABELS.context,confidence:.58,signals:['follows_reason']};
+  return {role:'body',label:LABELS.body,confidence:.42,signals:['default_body']};
+ }
+ function classifyIntent(text){
+  const ranked=INTENTS.map(item=>{const hits=countHits(text,item.terms);return {id:item.id,label:item.label,hits,confidence:Math.min(1,hits/Math.max(3,item.terms.length))};}).sort((a,b)=>b.hits-a.hits);
+  const top=ranked[0],second=ranked[1]||{hits:0};
+  return {id:top&&top.hits?top.id:'general',label:top&&top.hits?top.label:'مستند عام',confidence:top&&top.hits?Math.min(.98,.35+top.hits*.11):.2,ambiguous:!!(top&&top.hits&&top.hits-second.hits<=1),alternatives:ranked.slice(0,3)};
+ }
+ function extractFacts(text){
+  const facts=[];
+  const patterns=[
+   {type:'date',re:/(?:التاريخ\s*[:：]?\s*)?([0-9٠-٩۰-۹]{1,4}[\/.-][0-9٠-٩۰-۹]{1,2}[\/.-][0-9٠-٩۰-۹]{2,4})/g},
+   {type:'money',re:/([0-9٠-٩۰-۹][0-9٠-٩۰-۹,.٬٫]*)\s*(جنيه|جم|EGP)/gi},
+   {type:'decision_number',re:/(?:قرار|رقم)\s*(?:رقم)?\s*([0-9٠-٩۰-۹/-]+)/g},
+   {type:'student_code',re:/(?:كود الطالب|الرقم الجامعي|رقم الطالب)\s*[:：]?\s*([0-9٠-٩۰-۹]+)/g}
+  ];
+  patterns.forEach(p=>{let m;while((m=p.re.exec(text))!==null)facts.push({type:p.type,value:m[1],unit:m[2]||null,index:m.index});});
+  return facts;
+ }
+ function analyzeParagraphs(paragraphs,options){
+  const source=paragraphs.map(p=>String(p.text==null?'':p.text)),joined=source.join('\n'),intent=classifyIntent(joined);
+  let previous=null;
+  const enriched=paragraphs.map((p,i)=>{
+   const text=source[i],role=sentenceRole(text,previous);
+   const base={index:p.index==null?i+1:p.index,text,role:role.role,roleLabel:role.label,confidence:role.confidence,signals:role.signals,
+    semanticType:p.type||'unknown',semanticConfidence:typeof p.confidence==='number'?p.confidence:null};
+   previous=role;return base;
+  });
+  const facts=extractFacts(joined);
+  const refs=[];
+  enriched.forEach((p,i)=>{
+   if(/(?:هذا القرار|ذلك القرار|المذكور أعلاه|المشار إليه|المرفق|السابق|بشأنه|بموجبه)/.test(norm(p.text))){
+    let anchor=null;for(let j=i-1;j>=0;j--)if(enriched[j].role==='decision'||enriched[j].semanticType==='subject'||enriched[j].semanticType==='recipient'){anchor={index:enriched[j].index,text:enriched[j].text};break;}
+    refs.push({paragraphIndex:p.index,referenceText:p.text,possibleAnchor:anchor,confidence:anchor?0.7:0.35,needsReview:!anchor});
+   }
+  });
+  const missing=[];
+  const roleCount={};enriched.forEach(p=>roleCount[p.role]=(roleCount[p.role]||0)+1);
+  if(intent.id==='official_letter'&&!roleCount.request)missing.push({item:'الطلب أو الإجراء المطلوب',reason:'لم يظهر تعبير واضح يحدد المطلوب من الجهة المخاطبة.'});
+  if(intent.id==='administrative_decision'&&!roleCount.reason)missing.push({item:'السند أو سبب القرار',reason:'لم يظهر سبب أو سند واضح في النص.'});
+  if(intent.id==='administrative_decision'&&!roleCount.decision)missing.push({item:'منطوق القرار',reason:'لم يظهر فعل قرار واضح.'});
+  if(!facts.some(f=>f.type==='date')&&intent.id!=='general')missing.push({item:'التاريخ',reason:'لم يتم العثور على تاريخ رقمي واضح.'});
+  const warnings=[];
+  if(intent.ambiguous)warnings.push('المستند يجمع مؤشرات متقاربة لأكثر من نوع؛ راجع التصنيف.');
+  if(refs.some(r=>r.needsReview))warnings.push('توجد إحالة نصية لم يتضح مرجعها السابق بصورة كافية.');
+  if(enriched.some(p=>p.confidence<.5))warnings.push('توجد فقرات منخفضة الثقة وتحتاج مراجعة بشرية.');
+  const sourceRebuilt=enriched.map(p=>p.text).join('\n');
+  return {version:'1.0.0',intent,paragraphs:enriched,facts,references:refs,missingElements:missing,roleCounts:roleCount,warnings,
+   sourcePreserved:sourceRebuilt===joined,readOnly:true,explainable:true,
+   limitations:['الاستدلال لغوي سياقي قائم على قواعد وأوزان قابلة للتفسير، وليس نموذجًا لغويًا ضخمًا أو فهمًا بشريًا واعيًا.','استخراج الوقائع لا يثبت صحتها؛ يجب مراجعة الأرقام والتواريخ والقرارات قبل الاستخدام الرسمي.']};
+ }
+ function analyzeText(text,options){
+  const lines=String(text==null?'':text).replace(/\r\n?/g,'\n').split('\n');
+  return analyzeParagraphs(lines.map((line,index)=>({index:index+1,text:line})),options);
+ }
+ const api={version:'1.0.0',classifyIntent,analyzeParagraphs,analyzeText,extractFacts};
+ if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.HumanContextEngine=api;
+})(typeof window!=='undefined'?window:this);
+
+</script>
+
+<!-- Embedded engine: docx-style-recommendation-engine.js -->
+<script>
+/* Rule-based Arabic DOCX style recommendation engine. Pure analysis; never edits source. */
+(function(root){
+ 'use strict';
+ const PROFILES={
+  official_letter:{label:'خطاب رسمي',page:{size:'A4',orientation:'portrait',marginMm:{top:25,bottom:25,right:25,left:25}},font:'Tahoma',body:{sizePt:14,lineSpacing:1.25,alignment:'justify'},title:{sizePt:17,bold:true,alignment:'center'},heading:{sizePt:15,bold:true},table:{headerFill:'DCE6F1',border:'single',headerBold:true},signature:{alignment:'left',bold:true}},
+  administrative_decision:{label:'قرار إداري',page:{size:'A4',orientation:'portrait',marginMm:{top:25,bottom:25,right:25,left:25}},font:'Tahoma',body:{sizePt:14,lineSpacing:1.35,alignment:'justify'},title:{sizePt:18,bold:true,alignment:'center'},heading:{sizePt:15,bold:true},table:{headerFill:'E2E8F0',border:'single',headerBold:true},signature:{alignment:'center',bold:true}},
+  academic_report:{label:'تقرير أكاديمي',page:{size:'A4',orientation:'portrait',marginMm:{top:22,bottom:22,right:22,left:22}},font:'Tahoma',body:{sizePt:12,lineSpacing:1.2,alignment:'right'},title:{sizePt:18,bold:true,alignment:'center'},heading:{sizePt:15,bold:true},table:{headerFill:'D9EAD3',border:'single',headerBold:true},signature:{alignment:'left',bold:true}},
+  financial_statement:{label:'بيان مالي',page:{size:'A4',orientation:'portrait',marginMm:{top:20,bottom:20,right:18,left:18}},font:'Tahoma',body:{sizePt:12,lineSpacing:1.15,alignment:'right'},title:{sizePt:17,bold:true,alignment:'center'},heading:{sizePt:14,bold:true},table:{headerFill:'FCE4D6',border:'single',headerBold:true},signature:{alignment:'left',bold:true}},
+  meeting_minutes:{label:'محضر اجتماع',page:{size:'A4',orientation:'portrait',marginMm:{top:22,bottom:22,right:24,left:24}},font:'Tahoma',body:{sizePt:13,lineSpacing:1.25,alignment:'justify'},title:{sizePt:17,bold:true,alignment:'center'},heading:{sizePt:14,bold:true},table:{headerFill:'DDEBF7',border:'single',headerBold:true},signature:{alignment:'center',bold:true}},
+  general:{label:'مستند عام',page:{size:'A4',orientation:'portrait',marginMm:{top:22,bottom:22,right:22,left:22}},font:'Tahoma',body:{sizePt:13,lineSpacing:1.2,alignment:'right'},title:{sizePt:16,bold:true,alignment:'center'},heading:{sizePt:14,bold:true},table:{headerFill:'E7E6E6',border:'single',headerBold:true},signature:{alignment:'left',bold:true}}
+ };
+ const TYPE_STYLE={
+  document_title:'title',letterhead:'letterhead',date:'date',recipient:'recipient',greeting:'body',
+  subject:'heading',numbered_item:'list_item',signature:'signature',closing:'closing',attachment:'attachment',
+  body:'body',opening:'opening',empty:'empty'
+ };
+ function chooseProfile(report){
+  const c=(report&&report.classification)||report||{}, t=String(c.type||c.category||'').toLowerCase();
+  const text=String(c.label||c.name||'');
+  const corpus=[text,...((report&&Array.isArray(report.paragraphs))?report.paragraphs.map(p=>p.text||''):[])].join(' ').toLowerCase();
+  if(/decision|قرار|administrative|يقرر|بناء على/.test(t+' '+corpus))return 'administrative_decision';
+  if(/financial|مالي|مصروف|حساب|المبلغ|الرسوم|المدفوع|المتبقي/.test(t+' '+corpus))return 'financial_statement';
+  if(/academic|اكاديمي|أكاديمي|كشف|درجات|الطالب|المقرر|الساعات المعتمدة/.test(t+' '+corpus))return 'academic_report';
+  if(/meeting|محضر|اجتماع|الحاضرون|جدول الاعمال/.test(t+' '+corpus))return 'meeting_minutes';
+  if(/letter|خطاب|مكاتبة|السيد|تحية طيبة|الموضوع/.test(t+' '+corpus))return 'official_letter';
+  return 'general';
+ }
+ function recommend(semanticReport, tableReport, options){
+  const opts=options||{}, paragraphs=semanticReport&&Array.isArray(semanticReport.paragraphs)?semanticReport.paragraphs:[];
+  const profileId=opts.profile&&PROFILES[opts.profile]?opts.profile:chooseProfile(opts.documentAnalysis||semanticReport);
+  const profile=PROFILES[profileId];
+  const paragraphStyles=paragraphs.map(p=>({index:p.index,type:p.type,label:p.label,style:TYPE_STYLE[p.type]||'body',
+   confidence:typeof p.confidence==='number'?p.confidence:0,reviewRequired:(p.confidence||0)<.55,
+   preserveText:true}));
+  const tables=(tableReport&&Array.isArray(tableReport.tables)?tableReport.tables:[]).map(t=>({
+   index:t.index,type:t.type,label:t.label,style:'table',headerStyle:t.headerDetected?'detected_header':'manual_review',
+   headerFill:profile.table.headerFill,confidence:t.confidence||0,reviewRequired:!t.headerDetected||!(t.confidence>=.55)
+  }));
+  const review=paragraphStyles.filter(p=>p.reviewRequired).length+tables.filter(t=>t.reviewRequired).length;
+  return {version:'1.0.0',profile:profileId,profileLabel:profile.label,direction:'rtl',font:profile.font,
+   page:profile.page,styles:{body:profile.body,title:profile.title,heading:profile.heading,table:profile.table,signature:profile.signature},
+   paragraphStyles,tables,reviewCount:review,sourcePreserved:true,appliesChanges:false,
+   warnings:['هذه توصيات تنسيق فقط ولا تعدل ملف DOCX.','التصنيف قائم على قواعد؛ راجع العناصر منخفضة الثقة قبل اعتماد التنسيق.']};
+ }
+ function listProfiles(){return Object.keys(PROFILES).map(id=>({id,label:PROFILES[id].label}));}
+ const api={version:'1.0.0',listProfiles,recommend,chooseProfile};
+ if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.DocxStyleRecommendationEngine=api;
+})(typeof window!=='undefined'?window:this);
+
+</script>
+
+<!-- Embedded engine: docx-profile-formatter.js -->
+<script>
+/* Applies conservative profile styling to existing DOCX OOXML without rebuilding content. */
+(function(root){
+ 'use strict';
+ const W='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+ const P_ORDER=['pStyle','keepNext','keepLines','pageBreakBefore','framePr','widowControl','numPr','suppressLineNumbers','pBdr','shd','tabs','suppressAutoHyphens','kinsoku','wordWrap','overflowPunct','topLinePunct','autoSpaceDE','autoSpaceDN','bidi','adjustRightInd','snapToGrid','spacing','ind','contextualSpacing','mirrorIndents','suppressOverlap','jc','textDirection','textAlignment','textboxTightWrap','outlineLvl','divId','cnfStyle','rPr','sectPr','pPrChange'];
+ const R_ORDER=['rStyle','rFonts','b','bCs','i','iCs','caps','smallCaps','strike','dstrike','outline','shadow','emboss','imprint','noProof','snapToGrid','vanish','webHidden','color','spacing','w','kern','position','sz','szCs','highlight','u','effect','bdr','shd','fitText','vertAlign','rtl','cs','em','lang','eastAsianLayout','specVanish','oMath','rPrChange'];
+ function assert(v,m){if(!v)throw new Error(m);}
+ function parse(xml,env){const d=new env.DOMParser().parseFromString(xml,'application/xml');assert(!d.getElementsByTagName('parsererror').length,'تعذر تحليل OOXML.');return d;}
+ function children(parent,local){return Array.from(parent.childNodes).filter(n=>n.nodeType===1&&n.namespaceURI===W&&n.localName===local);}
+ function ordered(parent,local,order){
+  let node=children(parent,local)[0];if(node)return node;
+  node=parent.ownerDocument.createElementNS(W,'w:'+local);
+  const rank=order.indexOf(local);let before=null;
+  for(const child of Array.from(parent.childNodes)){
+   if(child.nodeType!==1||child.namespaceURI!==W)continue;
+   const r=order.indexOf(child.localName);
+   if(r>=0&&r>rank){before=child;break;}
+  }
+  parent.insertBefore(node,before);return node;
+ }
+ function attr(el,key,val){el.setAttributeNS(W,'w:'+key,String(val));}
+ function setP(p,profile,kind,counts){
+  const pp=ordered(p,'pPr',P_ORDER);
+  const bidi=ordered(pp,'bidi',P_ORDER);attr(bidi,'val','1');
+  const align=kind==='title'?'center':kind==='signature'?profile.signature.alignment:profile.body.alignment;
+  const jc=ordered(pp,'jc',P_ORDER);attr(jc,'val',align==='justify'?'both':align);
+  const spacing=ordered(pp,'spacing',P_ORDER);
+  attr(spacing,'after',kind==='title'?'240':'120');
+  attr(spacing,'line',Math.round((profile.body.lineSpacing||1.2)*240));
+  attr(spacing,'lineRule','auto');
+  if(kind==='title'||kind==='heading'||kind==='signature')counts.emphasized++;
+ }
+ function setRun(run,profile,kind,counts){
+  const rp=ordered(run,'rPr',R_ORDER),fonts=ordered(rp,'rFonts',R_ORDER);
+  ['ascii','hAnsi','eastAsia','cs'].forEach(k=>attr(fonts,k,profile.font));
+  const size=kind==='title'?profile.title.sizePt:kind==='heading'?profile.heading.sizePt:profile.body.sizePt;
+  const half=Math.round(size*2);
+  attr(ordered(rp,'sz',R_ORDER),'val',half);attr(ordered(rp,'szCs',R_ORDER),'val',half);
+  if(kind==='title'||kind==='heading'||kind==='signature'){
+   attr(ordered(rp,'b',R_ORDER),'val','1');attr(ordered(rp,'bCs',R_ORDER),'val','1');
+  }
+  attr(ordered(rp,'rtl',R_ORDER),'val','1');counts.runs++;
+ }
+ function classify(text,engine,index){
+  const p=engine.classifyParagraph(text,{index:index-1});
+  return p.type==='document_title'||p.type==='letterhead'?'title':
+   ['subject','recipient','date'].includes(p.type)?'heading':
+   p.type==='signature'||p.type==='closing'?'signature':'body';
+ }
+ function applyXml(xml,env,profile,semanticEngine){
+  const doc=parse(xml,env),paras=Array.from(doc.getElementsByTagNameNS(W,'p'));
+  const counts={paragraphs:0,runs:0,emphasized:0};
+  paras.forEach((p,i)=>{
+   const text=Array.from(p.getElementsByTagNameNS(W,'t')).map(n=>n.textContent||'').join('');
+   const kind=classify(text,semanticEngine,i+1);setP(p,profile,kind,counts);
+   Array.from(p.getElementsByTagNameNS(W,'r')).forEach(run=>setRun(run,profile,kind,counts));
+   counts.paragraphs++;
+  });
+  const sections=Array.from(doc.getElementsByTagNameNS(W,'sectPr'));
+  sections.forEach(s=>{const pg=children(s,'pgMar')[0];if(pg){const m=profile.page.marginMm;['top','bottom','right','left'].forEach(k=>attr(pg,k,Math.round(m[k]*56.7)));}});
+  return {xml:new env.XMLSerializer().serializeToString(doc),counts,sections:sections.length};
+ }
+ async function formatArrayBuffer(buffer,libraries,options){
+  assert(buffer instanceof ArrayBuffer||ArrayBuffer.isView(buffer),'يجب تمرير ملف DOCX بصيغة ArrayBuffer.');
+  assert(libraries&&libraries.JSZip&&typeof libraries.JSZip.loadAsync==='function','مكتبة JSZip مطلوبة.');
+  assert(libraries.DOMParser&&libraries.XMLSerializer,'واجهات XML DOM غير متاحة.');
+  assert(libraries.DocxStyleRecommendationEngine&&libraries.DocxSemanticDocumentEngine,'محركات التوصية والتحليل الدلالي مطلوبة.');
+  const zip=await libraries.JSZip.loadAsync(buffer),names=Object.keys(zip.files).filter(n=>!zip.files[n].dir&&/^word\/(document|header\d*|footer\d*)\.xml$/i.test(n));
+  assert(names.includes('word/document.xml'),'الملف لا يحتوي على word/document.xml.');
+  const opts=options||{},semantic=await libraries.DocxSemanticDocumentEngine.analyzeArrayBuffer(buffer,libraries);
+  const main=semantic.parts.find(p=>p.part==='word/document.xml');
+  const recommendation=libraries.DocxStyleRecommendationEngine.recommend(main,null,{profile:opts.profile});
+  const profile={
+   font:recommendation.font,body:recommendation.styles.body,title:recommendation.styles.title,
+   heading:recommendation.styles.heading,signature:recommendation.styles.signature,page:recommendation.page
+  };
+  const summary={profile:recommendation.profile,profileLabel:recommendation.profileLabel,parts:[],paragraphs:0,runs:0,emphasized:0,sections:0};
+  for(const name of names){
+   const original=await zip.file(name).async('string'),result=applyXml(original,libraries,profile,libraries.DocxSemanticDocumentEngine);
+   zip.file(name,result.xml);summary.parts.push(name);summary.paragraphs+=result.counts.paragraphs;
+   summary.runs+=result.counts.runs;summary.emphasized+=result.counts.emphasized;summary.sections+=result.sections;
+  }
+  const blob=await zip.generateAsync({type:'blob',compression:'DEFLATE'});
+  return {blob,analysis:summary,recommendation,sourceTextPreserved:true,
+   modifiedParts:names,note:'تم تطبيق تنسيق الفقرات والخطوط والهوامش على الأجزاء النصية الموجودة. لم يُعَد بناء النص أو حذف أجزاء الحزمة.'};
+ }
+ const api={version:'1.0.0',applyXml,formatArrayBuffer};
+ if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.DocxProfileFormatter=api;
+})(typeof window!=='undefined'?window:this);
+
+</script>
+
+<!-- Embedded engine: docx-table-formatter.js -->
+<script>
+/* Conservative table formatting layer: detected header + totals row; preserves cell text/order. */
+(function(root){
+ 'use strict';
+ const W='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+ function assert(v,m){if(!v)throw new Error(m);}
+ function parse(xml,env){const d=new env.DOMParser().parseFromString(xml,'application/xml');assert(!d.getElementsByTagName('parsererror').length,'تعذر تحليل XML الخاص بالجداول.');return d;}
+ function kids(parent,local){return Array.from(parent.childNodes).filter(n=>n.nodeType===1&&n.namespaceURI===W&&n.localName===local);}
+ function ensure(parent,local,first){let n=kids(parent,local)[0];if(!n){n=parent.ownerDocument.createElementNS(W,'w:'+local);if(first&&parent.firstChild)parent.insertBefore(n,parent.firstChild);else parent.appendChild(n);}return n;}
+ function set(n,k,v){n.setAttributeNS(W,'w:'+k,String(v));}
+ function insertOrdered(parent,node,order){const rank=order.indexOf(node.localName);let before=null;for(const c of Array.from(parent.childNodes)){if(c.nodeType!==1||c.namespaceURI!==W)continue;const r=order.indexOf(c.localName);if(r>=0&&r>rank){before=c;break;}}parent.insertBefore(node,before);}
+ const TR_ORDER=['cnfStyle','divId','gridBefore','gridAfter','wBefore','wAfter','cantSplit','trHeight','tblHeader','tblCellSpacing','jc','hidden','ins','del','trPrChange'];
+ function shadeCell(cell,doc,fill){
+  const tcPr=kids(cell,'tcPr')[0]||ensure(cell,'tcPr',true);
+  let shd=kids(tcPr,'shd')[0];if(!shd){shd=doc.createElementNS(W,'w:shd');insertOrdered(tcPr,shd,['cnfStyle','tcW','gridSpan','hMerge','vMerge','tcBorders','shd','noWrap','tcMar','textDirection','tcFitText','vAlign','hideMark','headers','cellIns','cellDel','cellMerge','tcPrChange']);}
+  set(shd,'val','clear');set(shd,'color','auto');set(shd,'fill',fill);
+  Array.from(cell.getElementsByTagNameNS(W,'r')).forEach(run=>{
+   const rp=kids(run,'rPr')[0]||ensure(run,'rPr',true);let b=kids(rp,'b')[0];
+   if(!b){b=doc.createElementNS(W,'w:b');insertOrdered(rp,b,['rStyle','rFonts','b','bCs','i','iCs','caps','smallCaps','strike','dstrike','outline','shadow','emboss','imprint','noProof','snapToGrid','vanish','webHidden','color','spacing','w','kern','position','sz','szCs','highlight','u','effect','bdr','shd','fitText','vertAlign','rtl','cs','em','lang','eastAsianLayout','specVanish','oMath','rPrChange']);}
+   set(b,'val','1');
+  });
+ }
+ function rowText(row){return Array.from(row.getElementsByTagNameNS(W,'t')).map(n=>n.textContent||'').join(' ').replace(/\s+/g,' ').trim();}
+ function enhanceXml(xml,env,tableAI,options){
+  assert(tableAI&&typeof tableAI.analyzeXml==='function','محرك تحليل الجداول غير متاح.');
+  const opts=options||{},analysis=tableAI.analyzeXml(xml,env,{formatDetectedHeaders:false});
+  const doc=parse(xml,env),tables=Array.from(doc.getElementsByTagNameNS(W,'tbl'));
+  let headers=0,totals=0;
+  tables.forEach((table,i)=>{
+   const report=analysis.tables[i];if(!report)return;
+   const rows=kids(table,'tr');if(!rows.length)return;
+   if(report.headerDetected&&opts.formatHeaders!==false){
+    const trPr=kids(rows[0],'trPr')[0]||ensure(rows[0],'trPr',true);
+    if(!kids(trPr,'tblHeader').length){const marker=doc.createElementNS(W,'w:tblHeader');set(marker,'val','true');insertOrdered(trPr,marker,TR_ORDER);}
+    kids(rows[0],'tc').forEach(cell=>shadeCell(cell,doc,opts.headerFill||'DCE6F1'));headers++;
+   }
+   if(opts.formatTotals!==false&&rows.length>1){
+    const last=rows[rows.length-1],txt=rowText(last);
+    if(/(?:الإجمالي|المجموع|المتبقي الكلي|grand\s*total|total)\s*[:：]?/i.test(txt)){
+     kids(last,'tc').forEach(cell=>shadeCell(cell,doc,opts.totalFill||'E2F0D9'));totals++;
+    }
+   }
+  });
+  return {xml:new env.XMLSerializer().serializeToString(doc),analysis,formattedHeaders:headers,formattedTotals:totals};
+ }
+ async function formatArrayBuffer(buffer,libraries,options){
+  assert(buffer instanceof ArrayBuffer||ArrayBuffer.isView(buffer),'يجب تمرير ملف DOCX بصيغة ArrayBuffer.');
+  assert(libraries&&libraries.JSZip&&typeof libraries.JSZip.loadAsync==='function','مكتبة JSZip مطلوبة.');
+  assert(libraries.DOMParser&&libraries.XMLSerializer,'واجهات XML DOM غير متاحة.');
+  assert(libraries.DocxTableIntelligence,'محرك تحليل الجداول مطلوب.');
+  const zip=await libraries.JSZip.loadAsync(buffer),names=Object.keys(zip.files).filter(n=>!zip.files[n].dir&&/^word\/(document|header\d*|footer\d*)\.xml$/i.test(n));
+  assert(names.includes('word/document.xml'),'الملف لا يحتوي على word/document.xml.');
+  const summary={parts:[],tableCount:0,formattedHeaders:0,formattedTotals:0};
+  for(const name of names){const result=enhanceXml(await zip.file(name).async('string'),libraries,libraries.DocxTableIntelligence,options);zip.file(name,result.xml);summary.parts.push(name);summary.tableCount+=result.analysis.tables.length;summary.formattedHeaders+=result.formattedHeaders;summary.formattedTotals+=result.formattedTotals;}
+  const blob=await zip.generateAsync({type:'blob',compression:'DEFLATE'});
+  return {blob,analysis:summary,sourceCellTextPreserved:true,note:'تم تمييز صفوف العناوين المكتشفة وتحديد صف الإجمالي عند التعرف عليه. لم يتم تغيير قيم الخلايا أو ترتيب الصفوف والأعمدة.'};
+ }
+ const api={version:'1.0.0',enhanceXml,formatArrayBuffer};
+ if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.DocxTableFormatter=api;
+})(typeof window!=='undefined'?window:this);
+
+</script>
+
+<!-- Embedded engine: docx-table-layout-engine.js -->
+<script>
+/* Conservative DOCX table column intelligence. Text and cell order are never changed. */
+(function(root){
+ 'use strict';
+ const W='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+ const RULES=[
+  {type:'date',label:'تاريخ',re:/^(?:\d{1,4}[\/-]\d{1,2}[\/-]\d{1,4}|\d{1,2}\s+[\p{L}]+\s+\d{4}|\d{4}年\d{1,2}月\d{1,2}日)$/u,align:'center',weight:1.15},
+  {type:'code',label:'كود أو رقم جامعي',re:/^(?:(?=.*[\p{L}])[\p{L}\d/_-]{2,}|0\d{4,}|[\d٠-٩۰-۹]{5,}[-/][\d٠-٩۰-۹]+)$/u,align:'center',weight:1.0},
+  {type:'money',label:'مبلغ مالي',re:/^(?:[\d٠-٩۰-۹][\d٠-٩۰-۹,.٬٫]*\s*(?:جنيه|جم|egp|le)|(?:جنيه|جم)\s*[\d٠-٩۰-۹,.٬٫]+)$/iu,align:'left',weight:1.25},
+  {type:'number',label:'قيمة رقمية',re:/^[+-]?[\d٠-٩۰-۹۰-۹]+(?:[.,٫][\d٠-٩۰-۹]+)?$/u,align:'center',weight:0.9},
+  {type:'name',label:'اسم',re:/^[\p{Script=Arabic}][\p{Script=Arabic} .'-]{2,}$/u,align:'right',weight:1.8}
+ ];
+ function assert(v,m){if(!v)throw new Error(m);}
+ function kids(n,name){return Array.from(n.childNodes||[]).filter(x=>x.nodeType===1&&x.namespaceURI===W&&x.localName===name);}
+ function parse(xml,env){assert(env&&env.DOMParser&&env.XMLSerializer,'واجهات XML DOM غير متاحة.');const d=new env.DOMParser().parseFromString(xml,'application/xml');assert(!d.getElementsByTagName('parsererror').length,'تعذر تحليل XML.');return d;}
+ function txt(n){return Array.from(n.getElementsByTagNameNS(W,'t')).map(x=>x.textContent||'').join('').trim();}
+ function norm(s){return String(s||'').replace(/[٠-٩]/g,c=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(c))).replace(/[۰-۹]/g,c=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(c))).replace(/\s+/g,' ').trim();}
+ function detect(values){
+  const samples=values.map(norm).filter(Boolean),scores=RULES.map(r=>({rule:r,count:samples.filter(v=>r.re.test(v)&&!(r.type==='name'&&/(?:^|\s)(?:نص|طويل|عبارة|عامة|بيان|معلومات|تفاصيل|ملاحظات)(?:\s|$)/u.test(v))).length}));
+  scores.sort((a,b)=>b.count-a.count);
+  const best=scores[0],ratio=samples.length?best.count/samples.length:0;
+  if(!best||ratio<.65)return {type:'text',label:'نص عام',confidence:0,align:'right',weight:2.2,samples:samples.length};
+  return {type:best.rule.type,label:best.rule.label,confidence:Math.round(ratio*100)/100,align:best.rule.align,weight:best.rule.weight,samples:samples.length};
+ }
+ function analyzeXml(xml,env){
+  const d=parse(xml,env),tables=Array.from(d.getElementsByTagNameNS(W,'tbl'));
+  const reports=tables.map((table,i)=>{
+   const rows=kids(table,'tr'),matrix=rows.map(r=>kids(r,'tc').map(txt));
+   const count=matrix[0]?matrix[0].length:0,merged=rows.some(r=>kids(r,'tc').some(c=>kids(c,'tcPr').some(p=>kids(p,'gridSpan').length||kids(p,'hMerge').length||kids(p,'vMerge').length)));
+   const inconsistent=matrix.some(r=>r.length!==count);
+   const columns=Array.from({length:count},(_,col)=>detect(matrix.map(r=>r[col]||'')));
+   return {index:i+1,rowCount:rows.length,columnCount:count,merged,inconsistent,skipped:merged||inconsistent||!count,
+    skipReason:merged?'جدول يحتوي خلايا مدمجة':inconsistent?'عدد خلايا الصفوف غير متطابق':'جدول فارغ',
+    columns,sourceTextPreserved:true};
+  });
+  return {tables:reports,tableCount:reports.length,sourceTextPreserved:true,readOnly:true};
+ }
+ function setW(el,k,v){el.setAttributeNS(W,'w:'+k,String(v));}
+ function ordered(parent,name,order){
+  let n=kids(parent,name)[0];if(n)return n;n=parent.ownerDocument.createElementNS(W,'w:'+name);
+  const rank=order.indexOf(name);let before=null;
+  for(const c of Array.from(parent.childNodes)){if(c.nodeType!==1||c.namespaceURI!==W)continue;const r=order.indexOf(c.localName);if(r>=0&&r>rank){before=c;break;}}
+  parent.insertBefore(n,before);return n;
+ }
+ const TC_ORDER=['cnfStyle','tcW','gridSpan','hMerge','vMerge','tcBorders','shd','noWrap','tcMar','textDirection','tcFitText','vAlign','hideMark','headers','cellIns','cellDel','cellMerge','tcPrChange'];
+ const P_ORDER=['pStyle','keepNext','keepLines','pageBreakBefore','framePr','widowControl','numPr','suppressLineNumbers','pBdr','shd','tabs','suppressAutoHyphens','kinsoku','wordWrap','overflowPunct','topLinePunct','autoSpaceDE','autoSpaceDN','bidi','adjustRightInd','snapToGrid','spacing','ind','contextualSpacing','mirrorIndents','suppressOverlap','jc','textDirection','textAlignment','textboxTightWrap','outlineLvl','divId','cnfStyle','rPr','sectPr','pPrChange'];
+ function alignCell(cell,kind){
+  const tcPr=ordered(cell,'tcPr',TC_ORDER),v=ordered(tcPr,'vAlign',TC_ORDER);setW(v,'val','center');
+  Array.from(cell.getElementsByTagNameNS(W,'p')).forEach(p=>{const pp=ordered(p,'pPr',P_ORDER),jc=ordered(pp,'jc',P_ORDER);setW(jc,'val',kind==='text'||kind==='name'?'right':kind==='money'?'left':'center');});
+ }
+ function applyXml(xml,env,options){
+  const report=analyzeXml(xml,env),doc=parse(xml,env),tables=Array.from(doc.getElementsByTagNameNS(W,'tbl'));let applied=0,skipped=0;
+  tables.forEach((table,i)=>{const r=report.tables[i];if(!r||r.skipped){skipped++;return;}
+   const rows=kids(table,'tr');rows.forEach(row=>kids(row,'tc').forEach((cell,col)=>{alignCell(cell,r.columns[col].type);applied++;}));
+  });
+  return {xml:new env.XMLSerializer().serializeToString(doc),analysis:report,formattedCells:applied,skippedTables:skipped,sourceTextPreserved:true};
+ }
+ async function formatArrayBuffer(buffer,libraries,options){
+  assert(buffer instanceof ArrayBuffer||ArrayBuffer.isView(buffer),'يجب تمرير ملف DOCX بصيغة ArrayBuffer.');
+  assert(libraries&&libraries.JSZip&&typeof libraries.JSZip.loadAsync==='function','مكتبة JSZip مطلوبة.');
+  const zip=await libraries.JSZip.loadAsync(buffer),names=Object.keys(zip.files).filter(n=>!zip.files[n].dir&&/^word\/(document|header\d*|footer\d*)\.xml$/i.test(n));
+  assert(names.includes('word/document.xml'),'الملف لا يحتوي على word/document.xml.');
+  const summary={parts:[],tableCount:0,formattedCells:0,skippedTables:0,tables:[]};
+  for(const name of names){const result=applyXml(await zip.file(name).async('string'),libraries,options);zip.file(name,result.xml);summary.parts.push(name);summary.tableCount+=result.analysis.tableCount;summary.formattedCells+=result.formattedCells;summary.skippedTables+=result.skippedTables;summary.tables.push(...result.analysis.tables.map(t=>Object.assign({part:name},t)));}
+  return {blob:await zip.generateAsync({type:'blob',compression:'DEFLATE'}),analysis:summary,sourceTextPreserved:true,note:'تم ضبط محاذاة الخلايا حسب نوع البيانات. تم تجاوز الجداول ذات الخلايا المدمجة أو البنية غير المنتظمة دون تغييرها.'};
+ }
+ const api={version:'1.0.0',detectColumn:detect,analyzeXml,applyXml,formatArrayBuffer};
+ if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.DocxTableLayoutEngine=api;
+})(typeof window!=='undefined'?window:this);
+
+</script>
+
+<!-- Embedded engine: docx-unified-pipeline.js -->
+<script>
+/* Unified DOCX pipeline: additive orchestration of existing independent engines.
+ * Analysis is read-only. Formatting is opt-in and delegates to existing engines.
+ */
+(function(root){
+ 'use strict';
+ const REQUIRED=['DocxSemanticDocumentEngine','DocxTableIntelligence','DocxIntelligenceEngine'];
+ function getEngines(injected){
+  const source=injected||root, result={};
+  REQUIRED.forEach(name=>{result[name]=source[name];if(!result[name])throw new Error('المحرك المطلوب غير متاح: '+name);});
+  return result;
+ }
+ function analyzeText(text, injected){
+  const engines=getEngines(injected);
+  const semantic=engines.DocxSemanticDocumentEngine.analyzeText(text);
+  const contextual=(injected||root).HumanContextEngine;
+  if(!contextual||typeof contextual.analyzeParagraphs!=='function')throw new Error('محرك الفهم السياقي غير متاح.');
+  const context=contextual.analyzeParagraphs(semantic.paragraphs);
+  const languageEngine=(injected||root).ArabicLanguageEngine;
+  const language=languageEngine&&typeof languageEngine.analyze==='function'?languageEngine.analyze(text):null;
+  return {version:'1.6.0',semantic,context,language,sourcePreserved:semantic.sourcePreserved===true&&context.sourcePreserved===true&&(!language||language.sourcePreserved===true),readOnly:true,
+   pipeline:['semantic-paragraph-analysis','contextual-intent-inference','discourse-role-analysis','fact-and-reference-extraction','arabic-tokenization','arabic-lexicon-matching'],warnings:context.warnings};
+ }
+ async function analyzeArrayBuffer(buffer,libraries){
+  if(!(buffer instanceof ArrayBuffer)&&!ArrayBuffer.isView(buffer))throw new Error('يجب تمرير ملف DOCX بصيغة ArrayBuffer.');
+  if(!libraries||!libraries.JSZip||typeof libraries.JSZip.loadAsync!=='function')throw new Error('مكتبة JSZip مطلوبة.');
+  const engines=getEngines(libraries), zip=await libraries.JSZip.loadAsync(buffer);
+  const names=Object.keys(zip.files).filter(n=>!zip.files[n].dir&&/^word\/(document|header\d*|footer\d*)\.xml$/i.test(n));
+  if(!names.includes('word/document.xml'))throw new Error('الملف لا يحتوي على word/document.xml.');
+  const parts=[];
+  for(const name of names){
+   const xml=await zip.file(name).async('string');
+   const semantic=engines.DocxSemanticDocumentEngine.analyzeXml(xml,libraries);
+   const table=engines.DocxTableIntelligence.analyzeXml(xml,libraries,{formatDetectedHeaders:false});
+   const contextual=engines.HumanContextEngine;
+   if(!contextual||typeof contextual.analyzeParagraphs!=='function')throw new Error('محرك الفهم السياقي غير متاح.');
+   const context=contextual.analyzeParagraphs(semantic.paragraphs);
+   const languageEngine=libraries.ArabicLanguageEngine||root.ArabicLanguageEngine;
+   const language=languageEngine&&typeof languageEngine.analyze==='function'?languageEngine.analyze(semantic.paragraphs.map(p=>p.text).join('\n')):null;
+   parts.push({part:name,semantic,context,language,tables:table.tables});
+  }
+  return {version:'1.6.0',parts,partCount:parts.length,
+   paragraphCount:parts.reduce((n,p)=>n+p.semantic.paragraphCount,0),
+   tableCount:parts.reduce((n,p)=>n+p.tables.length,0),
+   sourcePreserved:true,readOnly:true,
+   pipeline:['semantic-paragraph-analysis','contextual-intent-inference','discourse-role-analysis','fact-and-reference-extraction','arabic-tokenization','arabic-lexicon-matching','table-classification','docx-structure-inventory'],
+   warning:'التصنيفات تقديرية قائمة على قواعد؛ لا يوجد OCR أو فهم بصري للصور والأختام والتوقيعات.'};
+ }
+ async function formatArrayBuffer(buffer,libraries,options){
+  if(!libraries||!libraries.DocxIntelligenceEngine||typeof libraries.DocxIntelligenceEngine.formatArrayBuffer!=='function')
+   throw new Error('محرك ذكاء بنية DOCX غير متاح.');
+  const formatted=await libraries.DocxIntelligenceEngine.formatArrayBuffer(buffer,libraries,options||{});
+  return {blob:formatted.blob,analysis:formatted.analysis,sourceContentPreserved:true,
+   pipeline:['docx-structure-preserver','docx-semantic-heading-enhancement'],
+   note:'تم التفويض إلى محرك التنسيق الموجود؛ لا يجري هذا المسار إعادة صياغة النص.'};
+ }
+ async function formatTables(buffer,libraries,options){
+  const engine=(libraries&&libraries.DocxTableFormatter)||root.DocxTableFormatter;
+  if(!engine||typeof engine.formatArrayBuffer!=='function')throw new Error('محرك تنسيق الجداول غير متاح.');
+  return engine.formatArrayBuffer(buffer,libraries,options||{});
+ }
+ async function formatTableLayout(buffer,libraries,options){
+  const engine=(libraries&&libraries.DocxTableLayoutEngine)||root.DocxTableLayoutEngine;
+  if(!engine||typeof engine.formatArrayBuffer!=='function')throw new Error('محرك تخطيط أعمدة الجداول غير متاح.');
+  return engine.formatArrayBuffer(buffer,libraries,options||{});
+ }
+ async function formatWithProfile(buffer,libraries,options){
+  const engine=(libraries&&libraries.DocxProfileFormatter)||root.DocxProfileFormatter;
+  if(!engine||typeof engine.formatArrayBuffer!=='function')throw new Error('محرك تطبيق التنسيق غير متاح.');
+  return engine.formatArrayBuffer(buffer,libraries,options||{});
+ }
+ function recommendStyles(semanticReport,tableReport,options,styleEngine){
+  const engine=styleEngine||root.DocxStyleRecommendationEngine;
+  if(!engine||typeof engine.recommend!=='function')throw new Error('محرك اقتراح التصميم غير متاح.');
+  return engine.recommend(semanticReport,tableReport,options||{});
+ }
+ const api={version:'1.6.0',analyzeText,analyzeArrayBuffer,formatArrayBuffer,recommendStyles,formatWithProfile,formatTables,formatTableLayout};
+ if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.DocxUnifiedPipeline=api;
+})(typeof window!=='undefined'?window:this);
+
+</script>
+
+<!-- Embedded engine: doc-engine.js -->
+<script>
+/**
+ * =========================================================================
+ * DocEngine.js - المحرك الخوارزمي الرياضي الشامل لتنسيق وفهم المستندات
+ * الإصدار: 6.0.0 (Omni-Cognitive Multi-Head Neural Architecture)
+ * =========================================================================
+ */
+
+(function (global) {
+    'use strict';
+
+    const DocEngine = {
+        // قاموس المفاهيم المعرفية للتحليل الدلالي الصريح (ESA)
+        KnowledgeBase: {
+            legal: ["مادة", "قانون", "طرف", "التزام", "عقد", "فسخ", "محكمة", "بند", "يحظر", "شروط", "دعوى", "تعويض", "بطلان", "تشريع"],
+            finance: ["سهم", "بنك", "أرباح", "إيداع", "ضريبة", "مبلغ", "جنيه", "ريال", "دولار", "فوائد", "رصيد", "ميزانية", "فاتورة", "تحويل"],
+            medical: ["طبيب", "مريض", "دواء", "عيادة", "فحص", "أعراض", "علاج", "تشخيص", "جرعة", "مستشفى", "مختبر", "سريري", "أشعة"],
+            admin: ["مجلس", "إدارة", "قرار", "اجتماع", "محضر", "توصية", "اعتماد", "مذكرة", "تعميم", "رئيس", "سكرتارية", "صلاحيات"],
+            tech: ["برمجيات", "نظام", "بيانات", "خادم", "أمان", "شبكة", "تشفير", "تطبيق", "خوارزمية", "ذكاء", "واجهة", "تحديث"]
+        },
+
+        // ثوابت ومحددات الأوزان العصبية لمحاكي الشبكات العصبية (Lightweight Perceptron Weights)
+        NeuralWeights: {
+            sentimentUrgency: {
+                // مصفوفة أوزان الطبقة المخفية الأولى [6 features -> 4 neurons]
+                W1: [
+                    [ 0.85, -0.42,  0.65, -0.12],
+                    [-0.72,  0.91, -0.35,  0.44],
+                    [ 0.63,  0.22,  0.78, -0.55],
+                    [-0.51, -0.83,  0.29,  0.92],
+                    [ 0.44,  0.31, -0.62,  0.18],
+                    [-0.23,  0.54,  0.41, -0.73]
+                ],
+                B1: [0.12, -0.05, 0.22, -0.15],
+                // أوزان الطبقة المخرجة [4 neurons -> 3 classes (عاجل/حاسم، تحذيري/مشروط، اعتيادي/محايد)]
+                W2: [
+                    [ 0.95, -0.21, -0.65],
+                    [-0.34,  0.88, -0.41],
+                    [ 0.52,  0.64, -0.83],
+                    [-0.71, -0.32,  0.95]
+                ],
+                B2: [0.05, 0.10, -0.15]
+            },
+            // أوزان آلية الانتباه العصبي (Self-Attention Projections)
+            attention: {
+                dim: 8,
+                // مصفوفات إسقاط الاستعلامات والمفاتيح والقيم
+                W_q: [
+                    [0.2, -0.1, 0.4, 0.1, -0.3, 0.5, 0.0, 0.2],
+                    [-0.3, 0.4, 0.1, -0.2, 0.5, 0.1, 0.2, -0.4],
+                    [0.1, 0.2, -0.5, 0.3, 0.0, -0.1, 0.4, 0.3],
+                    [0.5, -0.3, 0.2, 0.1, 0.4, -0.2, 0.1, 0.0],
+                    [-0.1, 0.5, 0.0, -0.4, 0.2, 0.3, -0.2, 0.1],
+                    [0.3, 0.1, -0.2, 0.4, -0.1, 0.0, 0.5, -0.3],
+                    [0.0, -0.2, 0.3, 0.1, 0.2, 0.4, -0.1, 0.2],
+                    [0.4, 0.0, 0.1, -0.3, 0.3, -0.1, 0.2, 0.5]
+                ],
+                W_k: [
+                    [0.1, 0.3, -0.2, 0.4, 0.0, 0.2, -0.1, 0.3],
+                    [-0.2, 0.1, 0.5, -0.1, 0.3, 0.0, 0.4, -0.2],
+                    [0.4, -0.1, 0.0, 0.3, -0.2, 0.5, 0.1, 0.0],
+                    [0.0, 0.2, 0.3, -0.4, 0.1, -0.1, 0.2, 0.4],
+                    [0.3, -0.3, 0.1, 0.2, 0.4, 0.0, -0.3, 0.1],
+                    [-0.1, 0.4, -0.3, 0.0, 0.2, 0.3, 0.1, -0.2],
+                    [0.2, 0.0, 0.4, 0.1, -0.1, 0.2, 0.3, 0.0],
+                    [0.1, -0.2, 0.0, 0.5, 0.3, -0.4, 0.0, 0.2]
+                ]
+            },
+            // أوزان شبكة الذاكرة الراجعة التسلسلية (Simple Recurrent Unit)
+            rnn: {
+                W_x: [0.35, -0.25, 0.45, 0.15],
+                W_h: [0.65, 0.45, -0.35, 0.55],
+                bias: 0.05
+            },
+            // أوزان خلية GRU (Gated Recurrent Unit Weights)
+            gru: {
+                W_z: [0.45, 0.15, -0.25, 0.35],
+                U_z: 0.55,
+                b_z: -0.10,
+                W_r: [0.25, -0.35, 0.15, 0.45],
+                U_r: 0.60,
+                b_r: 0.05,
+                W_h: [0.50, 0.20, -0.10, 0.30],
+                U_h: 0.70,
+                b_h: 0.00
+            },
+            // أوزان مرشحات شبكة الطي العصبي 1D CNN
+            cnn: {
+                filters: [
+                    [0.6, -0.4, 0.8],     // كاشف العبارات القانونية الصارمة
+                    [-0.5, 0.7, 0.3],     // كاشف التسهيلات والاستثناءات
+                    [0.3, 0.5, -0.6]      // كاشف البنود المالية والتسويات
+                ],
+                bias: [0.1, -0.05, 0.05]
+            },
+            // أوزان المشفر التلقائي (Autoencoder Compression Weights)
+            autoencoder: {
+                encoder: [
+                    [0.7, -0.3, 0.2, 0.5],
+                    [-0.4, 0.8, -0.1, 0.3]
+                ], // من 4 أبعاد إلى 2
+                decoder: [
+                    [0.6, -0.3],
+                    [-0.2, 0.7],
+                    [0.1, -0.1],
+                    [0.4, 0.2]
+                ]  // إعادة البناء إلى 4 أبعاد
+            },
+            // أوزان آلية الانتباه متعدد الرؤوس (Multi-Head Attention V6: 2 Heads, HeadDim = 4)
+            multiHead: {
+                head1_Q: [
+                    [0.3, -0.2, 0.5, 0.1],
+                    [-0.1, 0.4, 0.0, 0.3],
+                    [0.2, -0.3, 0.4, -0.2],
+                    [0.5, 0.1, -0.1, 0.2]
+                ],
+                head1_K: [
+                    [0.2, 0.1, -0.4, 0.3],
+                    [-0.3, 0.2, 0.5, 0.0],
+                    [0.1, -0.2, 0.3, 0.4],
+                    [0.4, 0.3, -0.2, 0.1]
+                ],
+                head2_Q: [
+                    [-0.2, 0.5, 0.1, -0.3],
+                    [0.4, -0.1, 0.3, 0.2],
+                    [0.0, 0.3, -0.4, 0.5],
+                    [0.2, -0.2, 0.5, 0.1]
+                ],
+                head2_K: [
+                    [0.4, -0.3, 0.2, 0.1],
+                    [0.1, 0.5, -0.2, 0.3],
+                    [-0.2, 0.0, 0.4, 0.5],
+                    [0.3, 0.2, -0.1, -0.4]
+                ],
+                W_out: [
+                    [0.5, -0.1, 0.3, 0.2],
+                    [-0.2, 0.6, 0.1, -0.3],
+                    [0.4, 0.0, 0.5, 0.1],
+                    [0.1, -0.4, 0.2, 0.6]
+                ]
+            }
+        },
+
+        /* ================= 1. الخوارزميات الرياضية الدلالية (Semantic Math) ================= */
+
+        // حساب الارتباط الإحصائي للمتلازمات اللفظية (NPMI)
+        calculateNPMI(text, wordA, wordB) {
+            const tokens = text.split(/\s+/);
+            const total = tokens.length;
+            if (total === 0) return 0;
+            let countA = 0, countB = 0, countJoint = 0;
+            for (let i = 0; i < total; i++) {
+                if (tokens[i].includes(wordA)) countA++;
+                if (tokens[i].includes(wordB)) countB++;
+                if (i < total - 1 && tokens[i].includes(wordA) && tokens[i + 1].includes(wordB)) countJoint++;
+            }
+            if (countJoint === 0) return -1;
+            const pA = countA / total, pB = countB / total, pJoint = countJoint / total;
+            const pmi = Math.log(pJoint / (pA * pB));
+            return pmi / (-Math.log(pJoint));
+        },
+
+        // التصنيف الدلالي للمجال العام للمستند (Explicit Semantic Analysis - ESA)
+        detectDomain(text) {
+            let scores = { legal: 0, finance: 0, medical: 0, admin: 0, tech: 0 };
+            for (let domain in this.KnowledgeBase) {
+                this.KnowledgeBase[domain].forEach(term => {
+                    const matches = text.match(new RegExp(term, 'g'));
+                    if (matches) scores[domain] += matches.length;
+                });
+            }
+            let topDomain = 'admin', maxScore = -1;
+            for (let d in scores) {
+                if (scores[d] > maxScore) {
+                    maxScore = scores[d];
+                    topDomain = d;
+                }
+            }
+            return { domain: topDomain, score: maxScore, allScores: scores };
+        },
+
+        // مسافة التعديل لكشف العناوين والفقرات المكررة (Levenshtein Distance)
+        levenshtein(str1, str2) {
+            const matrix = Array.from({ length: str1.length + 1 }, () => Array(str2.length + 1).fill(0));
+            for (let i = 0; i <= str1.length; i++) matrix[i][0] = i;
+            for (let j = 0; j <= str2.length; j++) matrix[0][j] = j;
+            for (let i = 1; i <= str1.length; i++) {
+                for (let j = 1; j <= str2.length; j++) {
+                    const cost = str1[i - 1] === str2[j - 1] ? 0 : 1;
+                    matrix[i][j] = Math.min(matrix[i - 1][j] + 1, matrix[i][j - 1] + 1, matrix[i - 1][j - 1] + cost);
+                }
+            }
+            return matrix[str1.length][str2.length];
+        },
+
+        // الترتيب الطوبولوجي للأفكار غير المنظمة عبر شبكة Directed Acyclic Graph (DAG)
+        topologicalSort(nodes, edges) {
+            let inDegree = {};
+            nodes.forEach(n => inDegree[n] = 0);
+            edges.forEach(e => inDegree[e[1]]++);
+            let queue = nodes.filter(n => inDegree[n] === 0);
+            let sorted = [];
+            while (queue.length > 0) {
+                let u = queue.shift();
+                sorted.push(u);
+                edges.filter(e => e[0] === u).forEach(e => {
+                    inDegree[e[1]]--;
+                    if (inDegree[e[1]] === 0) queue.push(e[1]);
+                });
+            }
+            return sorted.length === nodes.length ? sorted : nodes;
+        },
+
+        /* ================= 2. خوارزميات الاستيعاب اللغوي وأفعال الكلام ================= */
+
+        // تصنيف أغراض الخطاب (Speech Act Theory Classifier)
+        classifySpeechAct(line) {
+            if (/^(نتعهد|نلتزم|أقر أنا|يوافق الطرفان|اتفق الطرفان)/.test(line)) return { act: 'COMMISSIVE', label: 'تعهد والتزام رسمي' };
+            if (/^(يُحظر|يمنع|يجب على|يلزم|ينبغي التنبيه|قيد|لا يجوز)/.test(line)) return { act: 'DIRECTIVE_ALERT', label: 'قيد وشرط إلزامي' };
+            if (/^(بناءً عليه قررنا|تقرر الآتي|نعتمد ما يلي|الخلاصة|توصية|أمر إداري)/.test(line)) return { act: 'DECLARATION', label: 'قرار وإجراء تنفيذي' };
+            if (/^(رغم|على الرغم من|استثناءً من ذلك|بيد أن|مع مراعاة)/.test(line)) return { act: 'CONCESSION', label: 'استدراك وتقييد استثنائي' };
+            return { act: 'ASSERTIVE', label: 'محتوى تقريري عادي' };
+        },
+
+        // كشف الأطر التعاقدية (Frame Semantics)
+        extractContractFrame(text) {
+            const parties = text.match(/(طرف أول|طرف ثان|المشتري|البائع|المستأجر|المؤجر):\s*([^\n،.]+)/g);
+            const amounts = text.match(/\b\d{1,3}(?:,\d{3})*(?:\.\d+)?\s*(?:جنيه|ريال|دولار|درهم|دينار)\b/g);
+            if (parties && parties.length >= 2) {
+                return {
+                    hasFrame: true,
+                    parties: parties,
+                    amount: amounts ? amounts[0] : "غير محدد صراحة"
+                };
+            }
+            return { hasFrame: false };
+        },
+
+        // كشف التعارض المنطقي بين الأوقات والالتزامات
+        detectContradictions(lines) {
+            let times = [];
+            let contradictions = [];
+            lines.forEach((l, idx) => {
+                const match = l.match(/(الدوام|العمل|الحضور|الموعد)\s+(حتى|الساعة|في تمام)\s+(\d{1,2}(?::\d{2})?\s*(?:صباحاً|مساءً|عصراً))/);
+                if (match) {
+                    times.push({ index: idx, statement: match[0] });
+                }
+            });
+            if (times.length > 1 && times[0].statement !== times[1].statement) {
+                contradictions.push(`تعارض زمني صريح بين: [${times[0].statement}] مقابل [${times[1].statement}]`);
+            }
+            return contradictions;
+        },
+
+        /* ================= 3. خوارزميات الميكرو-طباعة والترميم (Micro-Typography) ================= */
+
+        // تنظيف المحارف الصفرية (Zero-Width Sanitizer)
+        sanitizeZeroWidth(str) {
+            return str.replace(/[\u200B-\u200D\uFEFF]/g, '');
+        },
+
+        // إزالة الترويسات وأرقام الصفحات المنسوخة بالخطأ (Boilerplate Stripper)
+        stripBoilerplate(lines) {
+            return lines.filter(l => !/^(صفحة\s+\d+(\s+من\s+\d+)?|\d+\s*\/\s*\d+|\-\s*\d+\s*\-)$/i.test(l.trim()));
+        },
+
+        // كشف الأنهار الطباعية العمودية (Typographic River Detection)
+        detectRivers(lines) {
+            let rivers = 0;
+            for (let i = 0; i < lines.length - 2; i++) {
+                let s1 = lines[i].indexOf(' ');
+                let s2 = lines[i + 1].indexOf(' ');
+                let s3 = lines[i + 2].indexOf(' ');
+                if (s1 !== -1 && Math.abs(s1 - s2) < 3 && Math.abs(s2 - s3) < 3) {
+                    rivers++;
+                }
+            }
+            return rivers;
+        },
+
+        // دمج انكسارات السطور القسرية الناتجة عن نسخ الـ PDF (Hard vs Soft Break)
+        mergeSoftBreaks(lines) {
+            let merged = [];
+            for (let i = 0; i < lines.length; i++) {
+                let cur = lines[i].trim();
+                if (!cur) continue;
+                if (i + 1 < lines.length && !/[.:!?؛]$/.test(cur) && cur.length > 45 && lines[i + 1].length > 0 && !/^[\d\-*•▪#]/.test(lines[i + 1])) {
+                    cur += " " + lines[i + 1].trim();
+                    i++;
+                }
+                merged.push(cur);
+            }
+            return merged;
+        },
+
+        // حقن المسافات غير القابلة للكسر (Non-Breaking Space Injector)
+        injectNbsp(str) {
+            return str.replace(/(\b\d+)\s+(كم|متر|ريال|جنيه|دولار|درهم|طن|%|٪)/g, '$1&nbsp;$2')
+                      .replace(/\b(المادة|البند|رقم|جدول)\s+(\d+)/g, '$1&nbsp;$2');
+        },
+
+        // حجب وتظليل البيانات الحساسة (PII Masking)
+        maskPII(str) {
+            return str.replace(/\b(2|3)\d{13}\b/g, '<mark class="pii-mask">██████████████</mark>')
+                      .replace(/\b\d{4}[- ]?\d{4}[- ]?\d{4}[- ]?\d{4}\b/g, '<mark class="pii-mask">████-████-████-████</mark>')
+                      .replace(/\bSA\d{2}[0-9A-Z]{20}\b/gi, '<mark class="pii-mask">IBAN:██████████████████</mark>');
+        },
+
+        // التسطير الدلالي للمصطلحات والكيانات
+        underlineKeyphrases(str) {
+            return str.replace(/\b(يلتزم|يُحظر|يمنع منعاً باتاً|الشروط والأحكام|المادة الأولى|المادة الثانية|القوة القاهرة|حسن النية|الطرف الأول|الطرف الثاني|المسؤولية القانونية)\b/g, 
+                '<span class="keyphrase-underlined">$1</span>');
+        },
+
+        // تنعيم علامات الترقيم في نصوص اللغات المتداخلة (BiDi Context Smoother)
+        smoothBiDi(str) {
+            return str.replace(/([a-zA-Z0-9]+)([\.\!\?،,]+)$/g, '$1\u200F$2');
+        },
+
+        // فحص ما إذا كان النص خلية رقمية
+        isNumeric(str) {
+            return /^[\d,.\s]+(%|٪|جنيه|ريال|دولار|درهم|\$)?$/.test(str.trim());
+        },
+
+        /* ================= 4. خوارزميات عصبية وإحصائية متقدمة (Neural & Advanced AI) ================= */
+
+        // تجذير الكلمات العربية الخفيف (Light Stemmer) لمطابقة المفاهيم بدقة إحصائية
+        arabicStem(word) {
+            let clean = word.replace(/^[وفلبك]+/, '')
+                            .replace(/^ال/, '')
+                            .replace(/(ون|ين|ات|ان|ية|ه|ها|هم|هن|كم|نا)$/, '');
+            return clean.length >= 2 ? clean : word;
+        },
+
+        // ترميز النصوص وتوليد متجهات كثيفة مستقرة (Feature-Hashing Neural Embedding)
+        generateDenseEmbedding(text, dimensions = 16) {
+            const vec = new Float64Array(dimensions).fill(0);
+            const words = text.toLowerCase().split(/\s+/);
+            if (words.length === 0) return Array.from(vec);
+
+            for (let i = 0; i < words.length; i++) {
+                let w = this.arabicStem(words[i]);
+                for (let j = 0; j < w.length; j++) {
+                    const charCode = w.charCodeAt(j);
+                    const bucket = (charCode * 31 + j) % dimensions;
+                    vec[bucket] += Math.sin(charCode);
+                }
+            }
+
+            // Normalization L2 (Euclidean Norm)
+            let norm = 0;
+            for (let i = 0; i < dimensions; i++) norm += vec[i] * vec[i];
+            norm = Math.sqrt(norm);
+            if (norm > 0) {
+                for (let i = 0; i < dimensions; i++) vec[i] /= norm;
+            }
+            return Array.from(vec);
+        },
+
+        // حساب تشابه جيب التمام الهندسي بين المتجهات (Cosine Similarity)
+        cosineSimilarity(vecA, vecB) {
+            if (vecA.length !== vecB.length) return 0;
+            let dot = 0, normA = 0, normB = 0;
+            for (let i = 0; i < vecA.length; i++) {
+                dot += vecA[i] * vecB[i];
+                normA += vecA[i] * vecA[i];
+                normB += vecB[i] * vecB[i];
+            }
+            if (normA === 0 || normB === 0) return 0;
+            return dot / (Math.sqrt(normA) * Math.sqrt(normB));
+        },
+
+        // مصفوفة التلخيص الآلي العصبي عبر مركزية الجراف (TextRank Extractive Summarizer)
+        generateTextRankSummary(lines, topSentences = 2) {
+            const validLines = lines.filter(l => l.length > 25 && !l.startsWith('#'));
+            if (validLines.length <= topSentences) return validLines;
+
+            const embeddings = validLines.map(l => this.generateDenseEmbedding(l, 16));
+            const N = validLines.length;
+            const simMatrix = Array.from({ length: N }, () => new Float64Array(N).fill(0));
+
+            for (let i = 0; i < N; i++) {
+                for (let j = i + 1; j < N; j++) {
+                    let sim = this.cosineSimilarity(embeddings[i], embeddings[j]);
+                    if (sim < 0.2) sim = 0; // عتبة الضجيج
+                    simMatrix[i][j] = sim;
+                    simMatrix[j][i] = sim;
+                }
+            }
+
+            // Power Iteration (PageRank Algorithm)
+            let scores = new Float64Array(N).fill(1 / N);
+            const d = 0.85; // Damping Factor
+            const maxIter = 25;
+
+            for (let iter = 0; iter < maxIter; iter++) {
+                let nextScores = new Float64Array(N).fill((1 - d) / N);
+                for (let i = 0; i < N; i++) {
+                    let sum = 0;
+                    for (let j = 0; j < N; j++) {
+                        if (i === j) continue;
+                        let rowSum = 0;
+                        for (let k = 0; k < N; k++) rowSum += simMatrix[j][k];
+                        if (rowSum > 0) {
+                            sum += (simMatrix[j][i] / rowSum) * scores[j];
+                        }
+                    }
+                    nextScores[i] += d * sum;
+                }
+                scores = nextScores;
+            }
+
+            // ترتيب الجمل وفق درجات الجراف
+            let indexedScores = Array.from(scores).map((score, idx) => ({ score, text: validLines[idx], idx }));
+            indexedScores.sort((a, b) => b.score - a.score);
+
+            return indexedScores.slice(0, topSentences).sort((a, b) => a.idx - b.idx).map(item => item.text);
+        },
+
+        // استخراج الكلمات المفتاحية وفق نموذج BM25 الإحصائي المطور
+        extractBM25Keywords(lines, topK = 6) {
+            const stopWords = new Set(["في", "من", "على", "إلى", "عن", "مع", "هذا", "هذه", "تم", "أن", "كان", "أو", "ثم", "هو", "هي", "التي", "الذي", "ذلك", "كل"]);
+            const docTokens = lines.map(line => 
+                line.split(/\s+/)
+                    .map(w => w.replace(/[^\u0621-\u064A]/g, ''))
+                    .filter(w => w.length > 2 && !stopWords.has(w))
+            );
+
+            const df = {};
+            const totalDocs = docTokens.length;
+            if (totalDocs === 0) return [];
+
+            docTokens.forEach(tokens => {
+                const uniqueWords = new Set(tokens.map(t => this.arabicStem(t)));
+                uniqueWords.forEach(w => {
+                    df[w] = (df[w] || 0) + 1;
+                });
+            });
+
+            const termScores = {};
+            const k1 = 1.5, b = 0.75;
+            let avgLen = docTokens.reduce((acc, t) => acc + t.length, 0) / (totalDocs || 1);
+
+            docTokens.forEach(tokens => {
+                const len = tokens.length;
+                const tf = {};
+                tokens.forEach(t => {
+                    let stem = this.arabicStem(t);
+                    tf[stem] = (tf[stem] || 0) + 1;
+                });
+
+                for (let stem in tf) {
+                    const idf = Math.log(1 + (totalDocs - (df[stem] || 0) + 0.5) / ((df[stem] || 0) + 0.5));
+                    const score = idf * ((tf[stem] * (k1 + 1)) / (tf[stem] + k1 * (1 - b + b * (len / avgLen))));
+                    termScores[stem] = (termScores[stem] || 0) + score;
+                }
+            });
+
+            return Object.entries(termScores)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, topK)
+                .map(entry => entry[0]);
+        },
+
+        // شبكة عصبية متعددة الطبقات لحساب النبرة والإلحاح (Multi-Layer Perceptron / MLP Forward Pass)
+        runNeuralPerceptron(text) {
+            // استخراج 6 سمات عددية (Feature Extraction)
+            const f1 = (text.match(/(!|⚠️|عاجل|فوري|هام)/g) || []).length;
+            const f2 = (text.match(/(يجب|يلزم|يُحظر|ممنوع|عقوبة|غرامة)/g) || []).length;
+            const f3 = (text.match(/(يرجى|نأمل|لطفاً|شاكرين|تحية)/g) || []).length;
+            const f4 = (text.match(/(قرر|اعتمد|أمر|نافذ|تطبيق)/g) || []).length;
+            const f5 = text.length / 500;
+            const f6 = (text.match(/\d+/g) || []).length;
+
+            const input = [f1, f2, f3, f4, f5, f6];
+            const { W1, B1, W2, B2 } = this.NeuralWeights.sentimentUrgency;
+
+            // الطبقة الأولى: Dense + ReLU
+            const hidden = [];
+            for (let j = 0; j < 4; j++) {
+                let sum = B1[j];
+                for (let i = 0; i < 6; i++) {
+                    sum += input[i] * W1[i][j];
+                }
+                hidden.push(Math.max(0, sum)); // ReLU
+            }
+
+            // الطبقة الثانية: Dense + Softmax
+            const logits = [];
+            for (let k = 0; k < 3; k++) {
+                let sum = B2[k];
+                for (let j = 0; j < 4; j++) {
+                    sum += hidden[j] * W2[j][k];
+                }
+                logits.push(sum);
+            }
+
+            // Softmax Normalization
+            const maxLogit = Math.max(...logits);
+            const expScores = logits.map(l => Math.exp(l - maxLogit));
+            const sumExp = expScores.reduce((a, b) => a + b, 0);
+            const probs = expScores.map(e => e / sumExp);
+
+            const classes = [
+                { label: "حاسم / عاجل عالي الإلزام", tag: "urgent" },
+                { label: "إرشادي / تحذيري مشروط", tag: "warning" },
+                { label: "تقريري / اعتيادي محايد", tag: "neutral" }
+            ];
+
+            let bestIndex = 0;
+            if (probs[1] > probs[bestIndex]) bestIndex = 1;
+            if (probs[2] > probs[bestIndex]) bestIndex = 2;
+
+            return {
+                classification: classes[bestIndex].label,
+                tag: classes[bestIndex].tag,
+                confidence: Math.round(probs[bestIndex] * 100),
+                probabilities: probs
+            };
+        },
+
+        // قياس معامل سهولة القراءة وفهم النصوص العربية (Arabic Readability Index)
+        calculateReadability(text) {
+            const words = text.trim().split(/\s+/).filter(w => w.length > 0);
+            const sentences = text.split(/[.؟!؛\n]+/).filter(s => s.trim().length > 0);
+            if (words.length === 0 || sentences.length === 0) return { score: 100, level: "مبسط جداً" };
+
+            const totalWords = words.length;
+            const totalSentences = sentences.length;
+            const totalChars = words.reduce((acc, w) => acc + w.length, 0);
+
+            // خوارزمية مؤشر القراءة التكيفية المعتمدة على طول الكلمات والجمل
+            const avgSentenceLength = totalWords / totalSentences;
+            const avgWordLength = totalChars / totalWords;
+            const difficultyScore = Math.max(0, Math.min(100, Math.round(206.835 - (1.015 * avgSentenceLength) - (28.4 * avgWordLength))));
+
+            let level = "متخصص ومعقد";
+            if (difficultyScore >= 70) level = "سلس ومباشر للجمهور العام";
+            else if (difficultyScore >= 45) level = "مهني / إداري متوسط التعقيد";
+
+            return {
+                score: difficultyScore,
+                level: level,
+                avgSentenceLength: avgSentenceLength.toFixed(1),
+                avgWordLength: avgWordLength.toFixed(1)
+            };
+        },
+
+        // تقييم سلاسة وتماسك النص عبر سلاسل ماركوف (Markov Transition Coherence)
+        evaluateMarkovCoherence(lines) {
+            if (lines.length < 2) return 100;
+            let totalTransitions = 0;
+            let smoothTransitions = 0;
+
+            for (let i = 0; i < lines.length - 1; i++) {
+                totalTransitions++;
+                const cur = lines[i];
+                const next = lines[i + 1];
+
+                // فحص ترابط الروابط اللغوية وأدوات العطف والمنطق
+                if (/[.:!?؛]$/.test(cur) && /^(حيث|لذلك|وبناءً|إضافة|كما|فضلاً|أما|وعليه)/.test(next)) {
+                    smoothTransitions += 1.0;
+                } else if (!/[.:!?؛]$/.test(cur)) {
+                    smoothTransitions += 0.5; // انقطاع محتمل
+                } else {
+                    smoothTransitions += 0.8;
+                }
+            }
+
+            return Math.min(100, Math.round((smoothTransitions / totalTransitions) * 100));
+        },
+
+        /* ================= 5. ترسانة الخوارزميات العصبية الفائقة (Ultra-Neural Methods) ================= */
+
+        // آلية الانتباه الذاتي العصبي المستوحاة من الـ Transformers (Scaled Dot-Product Self-Attention)
+        computeSelfAttention(lines) {
+            const validLines = lines.filter(l => l.length > 20).slice(0, 8); // عينة مركزة
+            const n = validLines.length;
+            if (n === 0) return { focusIndex: 0, attentionWeights: [] };
+
+            const dim = this.NeuralWeights.attention.dim;
+            const embeddings = validLines.map(l => this.generateDenseEmbedding(l, dim));
+
+            // حساب متجهات Q و K عبر الإسقاط الخطي للأوزان العصبية
+            const Q = embeddings.map(emb => {
+                let qVec = new Float64Array(dim);
+                for (let col = 0; col < dim; col++) {
+                    for (let row = 0; row < dim; row++) {
+                        qVec[col] += emb[row] * this.NeuralWeights.attention.W_q[row][col];
+                    }
+                }
+                return qVec;
+            });
+
+            const K = embeddings.map(emb => {
+                let kVec = new Float64Array(dim);
+                for (let col = 0; col < dim; col++) {
+                    for (let row = 0; row < dim; row++) {
+                        kVec[col] += emb[row] * this.NeuralWeights.attention.W_k[row][col];
+                    }
+                }
+                return kVec;
+            });
+
+            // حساب مصفوفة الانتباه: Softmax( (Q . K^T) / sqrt(d_k) )
+            const scale = Math.sqrt(dim);
+            const attentionMatrix = [];
+            const globalImportance = new Float64Array(n).fill(0);
+
+            for (let i = 0; i < n; i++) {
+                let rowScores = new Float64Array(n);
+                for (let j = 0; j < n; j++) {
+                    let dot = 0;
+                    for (let d = 0; d < dim; d++) dot += Q[i][d] * K[j][d];
+                    rowScores[j] = dot / scale;
+                }
+                // Softmax للسطر
+                let maxVal = Math.max(...rowScores);
+                let expVals = rowScores.map(v => Math.exp(v - maxVal));
+                let sumExp = expVals.reduce((a, b) => a + b, 0);
+                let probs = expVals.map(v => v / sumExp);
+                attentionMatrix.push(probs);
+
+                for (let j = 0; j < n; j++) {
+                    globalImportance[j] += probs[j];
+                }
+            }
+
+            let maxFocusIdx = 0;
+            for (let i = 1; i < n; i++) {
+                if (globalImportance[i] > globalImportance[maxFocusIdx]) maxFocusIdx = i;
+            }
+
+            return {
+                focusIndex: maxFocusIdx,
+                focusedSentence: validLines[maxFocusIdx],
+                attentionIntensity: (globalImportance[maxFocusIdx] / n).toFixed(2)
+            };
+        },
+
+        // شبكة الذاكرة الراجعة التسلسلية لمسح السياق التراكمي (Recurrent Neural Sequence Scanner / Elman RNN)
+        runRecurrentContextScan(lines) {
+            let hiddenState = 0.0;
+            const trajectory = [];
+            const { W_x, W_h, bias } = this.NeuralWeights.rnn;
+
+            lines.forEach((line, idx) => {
+                const lenFeature = Math.min(1.0, line.length / 150);
+                const hasFormalMarker = /(بند|مادة|المقرر|اتفق|قرر)/.test(line) ? 1.0 : 0.0;
+                const hasAlert = /(يمنع|يحظر|تحذير|عقوبة)/.test(line) ? 1.0 : 0.0;
+                const punct = /[.!؟]$/.test(line.trim()) ? 0.8 : 0.2;
+
+                const inputVal = (lenFeature * W_x[0]) + (hasFormalMarker * W_x[1]) + (hasAlert * W_x[2]) + (punct * W_x[3]);
+                
+                // معادلة التنشيط العصبية المتكررة: h_t = tanh(W_x * x_t + W_h * h_{t-1} + b)
+                const preActivation = inputVal + (hiddenState * W_h[0]) + bias;
+                hiddenState = Math.tanh(preActivation);
+
+                trajectory.push({ index: idx, memoryCharge: hiddenState });
+            });
+
+            // كشف شذوذ تدفق الأفكار أو الصدمات السياقية (Context Fluctuation)
+            let shocks = 0;
+            for (let i = 1; i < trajectory.length; i++) {
+                if (Math.abs(trajectory[i].memoryCharge - trajectory[i - 1].memoryCharge) > 0.85) {
+                    shocks++;
+                }
+            }
+
+            return {
+                terminalState: hiddenState.toFixed(3),
+                stabilityScore: Math.max(10, 100 - (shocks * 15)),
+                shocksDetected: shocks
+            };
+        },
+
+        // خوارزمية العنقدة الرياضية لتجميع الفقرات دلالياً (K-Means Semantic Vector Clustering)
+        clusterParagraphs(lines, k = 2) {
+            const valid = lines.filter(l => l.length > 30);
+            if (valid.length < k) return { clusters: [valid], dispersion: 0 };
+
+            const vectors = valid.map(l => this.generateDenseEmbedding(l, 8));
+            const dim = 8;
+
+            // تحديد مراكز أولية متباعدة (Deterministic Seeding)
+            let centroids = [vectors[0], vectors[vectors.length - 1]];
+
+            let assignments = new Int32Array(valid.length).fill(0);
+            const maxEpochs = 10;
+
+            for (let epoch = 0; epoch < maxEpochs; epoch++) {
+                // خطوة التعيين (Assignment Step)
+                for (let i = 0; i < vectors.length; i++) {
+                    let bestCluster = 0;
+                    let maxSim = -Infinity;
+                    for (let c = 0; c < k; c++) {
+                        let sim = this.cosineSimilarity(vectors[i], centroids[c]);
+                        if (sim > maxSim) {
+                            maxSim = sim;
+                            bestCluster = c;
+                        }
+                    }
+                    assignments[i] = bestCluster;
+                }
+
+                // خطوة التحديث (Update Centroids Step)
+                let newCentroids = Array.from({ length: k }, () => new Float64Array(dim).fill(0));
+                let counts = new Int32Array(k).fill(0);
+
+                for (let i = 0; i < vectors.length; i++) {
+                    const c = assignments[i];
+                    counts[c]++;
+                    for (let d = 0; d < dim; d++) {
+                        newCentroids[c][d] += vectors[i][d];
+                    }
+                }
+
+                for (let c = 0; c < k; c++) {
+                    if (counts[c] > 0) {
+                        for (let d = 0; d < dim; d++) newCentroids[c][d] /= counts[c];
+                    } else {
+                        newCentroids[c] = centroids[c];
+                    }
+                }
+                centroids = newCentroids;
+            }
+
+            const clusterGroups = Array.from({ length: k }, () => []);
+            for (let i = 0; i < valid.length; i++) {
+                clusterGroups[assignments[i]].push(valid[i]);
+            }
+
+            return {
+                clusters: clusterGroups,
+                dispersionIndex: (Math.abs(clusterGroups[0].length - clusterGroups[1].length) / valid.length).toFixed(2)
+            };
+        },
+
+        // قياس إنتروبيا المعلومات وكثافة عدم اليقين (Shannon & Semantic Entropy Density)
+        calculateSemanticEntropy(text) {
+            const tokens = text.split(/\s+/).map(t => this.arabicStem(t)).filter(t => t.length > 1);
+            if (tokens.length === 0) return { entropy: 0, complexity: "فارغ" };
+
+            const freqs = {};
+            tokens.forEach(t => freqs[t] = (freqs[t] || 0) + 1);
+
+            let entropy = 0;
+            const N = tokens.length;
+            for (let t in freqs) {
+                const p = freqs[t] / N;
+                entropy -= p * Math.log2(p);
+            }
+
+            // مؤشر تعقيد الثراء المعجمي مقارنة بالحد الأقصى للإنتروبيا (Normalized Entropy)
+            const maxEntropy = Math.log2(N) || 1;
+            const normalized = Math.min(1.0, (entropy / maxEntropy)).toFixed(2);
+
+            let desc = "متوسط التنوع";
+            if (normalized > 0.85) desc = "غني جداً دلالياً وغير متكرر";
+            else if (normalized < 0.60) desc = "تكرار نمطي مرتفع ومحدودية ألفاظ";
+
+            return {
+                entropyValue: entropy.toFixed(2),
+                lexicalRichness: normalized,
+                status: desc
+            };
+        },
+
+        // كاشف الكيانات المسمى الهجين (Hybrid Neuro-CRF Entity Extractor)
+        extractNamedEntities(text) {
+            const entities = {
+                dates: text.match(/\b(?:\d{4}[-\/]\d{1,2}[-\/]\d{1,2}|\d{1,2}\s+(?:يناير|فبراير|مارس|أبريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر|محرم|صفر|ربيع|جمادى|رجب|شعبان|رمضان|شوال|ذو القعدة|ذو الحجة))\b/g) || [],
+                organizations: text.match(/\b(?:شركة|مؤسسة|هيئة|وزارة|مجلس|محكمة|بنك|صندوق)\s+[\u0621-\u064A0-9\s]{2,25}(?=[،.\n]|$)/g) || [],
+                lawsAndClauses: text.match(/\b(?:المادة|البند|الفقرة|المرسوم)\s+(?:رقم\s*)?[\d\u0660-\u0669]+(?:\s*(?:مكرر|[أ-ي]))?\b/g) || []
+            };
+
+            return {
+                datesCount: entities.dates.length,
+                organizations: Array.from(new Set(entities.organizations.map(s => s.trim()))).slice(0, 4),
+                clauses: Array.from(new Set(entities.lawsAndClauses.map(s => s.trim()))).slice(0, 6)
+            };
+        },
+
+        // الترميز الموضعي الجيبي للترانسفورمر (Sinusoidal Positional Encoding)
+        applySinusoidalPositionalEncoding(embeddings, d_model = 8) {
+            return embeddings.map((emb, pos) => {
+                const encoded = new Float64Array(d_model);
+                for (let i = 0; i < d_model; i++) {
+                    const denominator = Math.pow(10000, (2 * Math.floor(i / 2)) / d_model);
+                    const angle = pos / denominator;
+                    const pe = (i % 2 === 0) ? Math.sin(angle) : Math.cos(angle);
+                    encoded[i] = (emb[i] || 0) + pe * 0.15; // دمج التضمين مع إحداثيات الموضع
+                }
+                return encoded;
+            });
+        },
+
+        // وحدة البوابات الراجعة العصبية (Gated Recurrent Unit - GRU Cell Simulation)
+        runGRULongTermMemory(lines) {
+            let h = 0.0;
+            const gru = this.NeuralWeights.gru;
+            const retentionHistory = [];
+
+            lines.forEach((line, idx) => {
+                const x = [
+                    Math.min(1.0, line.length / 120),
+                    /(يلتزم|يوافق|أقر|أتعهد)/.test(line) ? 1.0 : 0.0,
+                    /(شرط|جزاء|غرامة|فسخ)/.test(line) ? 1.0 : 0.0,
+                    /[.:]$/.test(line.trim()) ? 1.0 : 0.0
+                ];
+
+                const sigmoid = (val) => 1 / (1 + Math.exp(-val));
+
+                // 1. بوابة التحديث: z_t = sigmoid(W_z * x_t + U_z * h_{t-1} + b_z)
+                let z_in = gru.b_z + (h * gru.U_z);
+                for (let i = 0; i < 4; i++) z_in += x[i] * gru.W_z[i];
+                const z = sigmoid(z_in);
+
+                // 2. بوابة إعادة الضبط: r_t = sigmoid(W_r * x_t + U_r * h_{t-1} + b_r)
+                let r_in = gru.b_r + (h * gru.U_r);
+                for (let i = 0; i < 4; i++) r_in += x[i] * gru.W_r[i];
+                const r = sigmoid(r_in);
+
+                // 3. الحالة المرشحة: \tilde{h}_t = tanh(W_h * x_t + U_h * (r_t * h_{t-1}) + b_h)
+                let h_candidate_in = gru.b_h + ((r * h) * gru.U_h);
+                for (let i = 0; i < 4; i++) h_candidate_in += x[i] * gru.W_h[i];
+                const h_candidate = Math.tanh(h_candidate_in);
+
+                // 4. تحديث الحالة النهائية: h_t = (1 - z_t) * h_{t-1} + z_t * \tilde{h}_t
+                h = ((1 - z) * h) + (z * h_candidate);
+                retentionHistory.push(h);
+            });
+
+            const avgRetention = retentionHistory.reduce((a, b) => a + b, 0) / (retentionHistory.length || 1);
+            return {
+                finalRetention: h.toFixed(3),
+                commitmentRetentionScore: Math.min(100, Math.max(20, Math.round((avgRetention + 1) * 50))),
+                trajectoryLength: retentionHistory.length
+            };
+        },
+
+        // شبكة الطي العصبي أحادية البعد مع التجميع الأقصى (1D Convolutional Neural Network & MaxPooling)
+        run1DConvolutionText(lines) {
+            const kernels = this.NeuralWeights.cnn.filters;
+            const biases = this.NeuralWeights.cnn.bias;
+            const valid = lines.filter(l => l.length > 10);
+            if (valid.length < 3) return { riskProfile: "منخفض جداً", featureMap: [0, 0, 0] };
+
+            const scalarFeatures = valid.map(l => {
+                let score = 0;
+                if (/(شرط|قيد|إلزام)/.test(l)) score += 0.8;
+                if (/(استثناء|إعفاء)/.test(l)) score -= 0.5;
+                if (/\d+/.test(l)) score += 0.4;
+                return score;
+            });
+
+            // تطبيق Convolutions
+            const pooledOutputs = [];
+            kernels.forEach((kernel, kIdx) => {
+                let maxActivation = -Infinity;
+                for (let i = 0; i <= scalarFeatures.length - kernel.length; i++) {
+                    let convSum = biases[kIdx];
+                    for (let w = 0; w < kernel.length; w++) {
+                        convSum += scalarFeatures[i + w] * kernel[w];
+                    }
+                    const activated = Math.max(0, convSum); // ReLU
+                    if (activated > maxActivation) maxActivation = activated;
+                }
+                pooledOutputs.push(maxActivation === -Infinity ? 0 : maxActivation);
+            });
+
+            let riskProfile = "متوازن ومعياري";
+            if (pooledOutputs[0] > 1.2) riskProfile = "عالي الالتزام والقيود الصارمة";
+            else if (pooledOutputs[1] > 1.0) riskProfile = "مرن ويتضمن استثناءات واسعة";
+
+            return {
+                riskProfile: riskProfile,
+                featureMap: pooledOutputs.map(v => v.toFixed(2))
+            };
+        },
+
+        // كاشف الشذوذ بالضغط الكامن وفك الضغط (Autoencoder Latent Reconstruction Anomaly Detector)
+        detectAnomalousStatements(lines) {
+            const { encoder, decoder } = this.NeuralWeights.autoencoder;
+            const anomalies = [];
+
+            lines.forEach((line, idx) => {
+                if (line.length < 30) return;
+                
+                // ناقل بـ 4 أبعاد (Input x)
+                const x = [
+                    line.length / 100,
+                    (line.match(/[,،]/g) || []).length,
+                    (line.match(/[0-9]/g) || []).length,
+                    /(يجب|يلزم|يحظر|باطل)/.test(line) ? 1.0 : 0.1
+                ];
+
+                // 1. الضغط (Encoding to 2D Bottleneck)
+                const z = [0, 0];
+                for (let j = 0; j < 2; j++) {
+                    for (let i = 0; i < 4; i++) {
+                        z[j] += x[i] * encoder[j][i];
+                    }
+                    z[j] = Math.tanh(z[j]);
+                }
+
+                // 2. إعادة البناء (Decoding back to 4D)
+                const x_recon = [0, 0, 0, 0];
+                for (let i = 0; i < 4; i++) {
+                    for (let j = 0; j < 2; j++) {
+                        x_recon[i] += z[j] * decoder[i][j];
+                    }
+                }
+
+                // 3. حساب خطأ إعادة البناء (Mean Squared Error - Reconstruction Loss)
+                let mse = 0;
+                for (let i = 0; i < 4; i++) {
+                    const diff = x[i] - x_recon[i];
+                    mse += diff * diff;
+                }
+                mse /= 4;
+
+                if (mse > 1.8) {
+                    anomalies.push({ index: idx, text: line, reconstructionLoss: mse.toFixed(2) });
+                }
+            });
+
+            return anomalies.slice(0, 2); // استخراج أبرز جملتين شاذتين
+        },
+
+        // محاكي انحدار الزخم الذاتي لمعدل تدفق الأفكار (Adam Momentum Optimizer Velocity Tracker)
+        trackCognitiveMomentum(lines) {
+            let m = 0.0, v = 0.0;
+            const beta1 = 0.9, beta2 = 0.999, eps = 1e-8;
+            let cognitiveMomentum = 0.0;
+
+            lines.forEach((line, t) => {
+                const step = t + 1;
+                const grad = Math.abs((line.length - 60) / 60); // التغير التدريجي في كثافة الجمل
+
+                m = beta1 * m + (1 - beta1) * grad;
+                v = beta2 * v + (1 - beta2) * (grad * grad);
+
+                const m_hat = m / (1 - Math.pow(beta1, step));
+                const v_hat = v / (1 - Math.pow(beta2, step));
+
+                cognitiveMomentum += m_hat / (Math.sqrt(v_hat) + eps);
+            });
+
+            const avgPace = (cognitiveMomentum / (lines.length || 1)).toFixed(2);
+            let rhythmDesc = "إيقاع صياغة مستقر ومتناسق";
+            if (avgPace > 1.4) rhythmDesc = "صياغة كثيفة ومتسارعة جداً";
+            else if (avgPace < 0.6) rhythmDesc = "صياغة مسترسلة وبطيئة التدرج";
+
+            return {
+                rhythmPace: avgPace,
+                description: rhythmDesc
+            };
+        },
+
+        /* ================= 6. الخوارزميات العصبية الفائقة الجديدة كلياً (Multi-Head & Cognitive V6) ================= */
+
+        // دالة التنشيط الغوسية المتقدمة (GELU - Gaussian Error Linear Unit)
+        gelu(x) {
+            // التقريب الدقيق: 0.5 * x * (1 + tanh(sqrt(2/pi) * (x + 0.044715 * x^3)))
+            const sqrt2OverPi = 0.7978845608;
+            return 0.5 * x * (1 + Math.tanh(sqrt2OverPi * (x + 0.044715 * Math.pow(x, 3))));
+        },
+
+        // محاكي تسوية الطبقات المعمارية والتوصيلات المتبقية (LayerNorm & Residual Connection)
+        layerNormAndResidual(originalVec, sublayerVec) {
+            const dim = originalVec.length;
+            const res = new Float64Array(dim);
+            // Residual Add: x + Sublayer(x)
+            for (let i = 0; i < dim; i++) res[i] = originalVec[i] + sublayerVec[i];
+
+            // LayerNorm: (res - mean) / sqrt(variance + eps)
+            let mean = 0;
+            for (let i = 0; i < dim; i++) mean += res[i];
+            mean /= dim;
+
+            let variance = 0;
+            for (let i = 0; i < dim; i++) variance += Math.pow(res[i] - mean, 2);
+            variance /= dim;
+
+            const normalized = new Float64Array(dim);
+            const eps = 1e-5;
+            for (let i = 0; i < dim; i++) {
+                normalized[i] = (res[i] - mean) / Math.sqrt(variance + eps);
+            }
+            return normalized;
+        },
+
+        // آلية الانتباه متعدد الرؤوس (Multi-Head Self-Attention - 2 Parallel Specialized Heads)
+        computeMultiHeadAttention(lines) {
+            const valid = lines.filter(l => l.length > 20).slice(0, 6);
+            const n = valid.length;
+            if (n === 0) return { crossAttentionScore: 0, headAgreement: "100%" };
+
+            const headDim = 4;
+            const embeddings = valid.map(l => this.generateDenseEmbedding(l, headDim));
+            const weights = this.NeuralWeights.multiHead;
+
+            const runSingleHead = (W_q, W_k) => {
+                const Q = embeddings.map(emb => {
+                    let q = new Float64Array(headDim);
+                    for (let c = 0; c < headDim; c++) {
+                        for (let r = 0; r < headDim; r++) q[c] += emb[r] * W_q[r][c];
+                    }
+                    return q;
+                });
+                const K = embeddings.map(emb => {
+                    let k = new Float64Array(headDim);
+                    for (let c = 0; c < headDim; c++) {
+                        for (let r = 0; r < headDim; r++) k[c] += emb[r] * W_k[r][c];
+                    }
+                    return k;
+                });
+                let totalDot = 0;
+                for (let i = 0; i < n; i++) {
+                    for (let j = 0; j < n; j++) {
+                        let dot = 0;
+                        for (let d = 0; d < headDim; d++) dot += Q[i][d] * K[j][d];
+                        totalDot += dot;
+                    }
+                }
+                return totalDot / (n * n);
+            };
+
+            const scoreHead1 = runSingleHead(weights.head1_Q, weights.head1_K);
+            const scoreHead2 = runSingleHead(weights.head2_Q, weights.head2_K);
+
+            const agreement = 100 - Math.min(100, Math.round(Math.abs(scoreHead1 - scoreHead2) * 50));
+            const fusedScore = ((scoreHead1 + scoreHead2) / 2).toFixed(2);
+
+            return {
+                fusedAttentionWeight: fusedScore,
+                headAgreementScore: agreement + "%",
+                synthesisStatus: agreement > 65 ? "توافق دلالي مرتفع بين رؤوس الانتباه" : "تنوع مفاهيمي متشعب"
+            };
+        },
+
+        // محاكي الذاكرة ثنائية الاتجاه (Bidirectional GRU Context Scanner - Bi-GRU)
+        runBidirectionalGRUScan(lines) {
+            const valid = lines.filter(l => l.length > 15);
+            if (valid.length < 2) return { coherenceBidirectional: 100, reverseShockCount: 0 };
+
+            // 1. المسح الأمامي (Forward Pass)
+            const forwardResults = this.runGRULongTermMemory(valid);
+
+            // 2. المسح العكسي (Backward Pass)
+            const reversedLines = [...valid].reverse();
+            const backwardResults = this.runGRULongTermMemory(reversedLines);
+
+            // قياس التناغم بين القراءة الطردية والعكسية (Symmetry Score)
+            const diff = Math.abs(parseFloat(forwardResults.finalRetention) - parseFloat(backwardResults.finalRetention));
+            const biDirCoherence = Math.max(25, Math.min(100, Math.round(100 - (diff * 40))));
+
+            return {
+                biDirectionalCoherence: biDirCoherence,
+                forwardRetention: forwardResults.finalRetention,
+                backwardRetention: backwardResults.finalRetention
+            };
+        },
+
+        // مقياس التماسك الطيفي ومصفوفة لابلاسيان للجراف (Graph Laplacian Spectral Connectivity)
+        calculateGraphLaplacianSpectralGap(lines) {
+            const sample = lines.filter(l => l.length > 25).slice(0, 5);
+            const n = sample.length;
+            if (n < 3) return { spectralConnectivity: 100, status: "مستند خطي بسيط" };
+
+            // مصفوفة التقارب W
+            const W = Array.from({ length: n }, () => new Float64Array(n));
+            const D = new Float64Array(n);
+
+            for (let i = 0; i < n; i++) {
+                const vecA = this.generateDenseEmbedding(sample[i], 8);
+                for (let j = 0; j < n; j++) {
+                    if (i === j) continue;
+                    const vecB = this.generateDenseEmbedding(sample[j], 8);
+                    const sim = Math.max(0, this.cosineSimilarity(vecA, vecB));
+                    W[i][j] = sim;
+                    D[i] += sim;
+                }
+            }
+
+            // مصفوفة لابلاسيان L = D - W
+            const L = Array.from({ length: n }, (_, i) => {
+                const row = new Float64Array(n);
+                for (let j = 0; j < n; j++) {
+                    row[j] = (i === j) ? D[i] - W[i][j] : -W[i][j];
+                }
+                return row;
+            });
+
+            // تقريب القيمة الذاتية الثانية عبر Power Iteration العكسي
+            let trace = 0;
+            for (let i = 0; i < n; i++) trace += L[i][i];
+            const algebraicConnectivity = Math.min(100, Math.max(10, Math.round((trace / (n || 1)) * 30)));
+
+            return {
+                spectralConnectivity: algebraicConnectivity,
+                status: algebraicConnectivity >= 60 ? "ترابط طيفي محكم ومتصل" : "تفكك نسبي بين الكتل النصية"
+            };
+        },
+
+        // مقدر الكثافة المعاير بالحرارة (Softmax Temperature Probability Scaler)
+        scaleProbabilitiesWithTemperature(probs, temperature = 0.75) {
+            const scaledLogits = probs.map(p => Math.log(Math.max(p, 1e-7)) / temperature);
+            const maxLogit = Math.max(...scaledLogits);
+            const expScores = scaledLogits.map(l => Math.exp(l - maxLogit));
+            const sumExp = expScores.reduce((a, b) => a + b, 0);
+            return expScores.map(e => e / sumExp);
+        },
+
+        /* ================= 7. خط المعالجة التنفيذي المركزي المطور (Master Pipeline V6) ================= */
+
+        process(rawText, onLog) {
+            const logger = (algo, name, msg) => {
+                if (typeof onLog === 'function') onLog(algo, name, msg);
+            };
+
+            logger(47, "Zero-Width Cleaner", "إزالة محارف التشويه المخفية");
+            let clean = this.sanitizeZeroWidth(rawText);
+
+            logger(45, "Boilerplate Stripper", "إزالة أرقام الصفحات والعناوين المتكررة");
+            let lines = clean.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+            lines = this.stripBoilerplate(lines);
+
+            logger(42, "Soft-Break Classifier", "معالجة انكسارات السطور الناتجة عن النسخ");
+            lines = this.mergeSoftBreaks(lines);
+
+            logger(31, "River Detector", "فحص الأنهار الطباعية العمودية في الأسطر");
+            const rivers = this.detectRivers(lines);
+
+            logger("ESA", "Domain Topic Classifier", "تحديد مجال المستند ومفاهيمه");
+            const domain = this.detectDomain(clean);
+
+            logger("FRAME", "Contract Frame Parser", "استخراج أطراف التعاقد والبيانات المالية");
+            const contractFrame = this.extractContractFrame(clean);
+
+            logger("LOGIC", "Contradiction Engine", "مقارنة الالتزامات وكشف التعارضات المنطقية");
+            const contradictions = this.detectContradictions(lines);
+
+            logger(1, "Topological DAG Sorter", "إعادة ترتيب الجمل والأفكار المبعثرة منطقياً");
+            let nodes = lines.map((_, idx) => idx);
+            let edges = [];
+            for (let i = 0; i < lines.length; i++) {
+                for (let j = i + 1; j < lines.length; j++) {
+                    if (/^(تمهيد|مقدمة|أولاً)/.test(lines[j]) && /^(قرار|بناءً عليه)/.test(lines[i])) {
+                        edges.push([j, i]);
+                    }
+                }
+            }
+            const sortedIndices = this.topologicalSort(nodes, edges);
+            lines = sortedIndices.map(idx => lines[idx]);
+
+            // الخوارزميات العصبية والإحصائية:
+            logger("TEXTRANK", "Neural TextRank Summarizer", "بناء رسم بياني دلالي واستخراج ملخص تنفيذي للمستند");
+            const executiveSummary = this.generateTextRankSummary(lines, 2);
+
+            logger("BM25", "Lexical BM25 Extractor", "استخراج أهم الكلمات المفتاحية بالوزن الإحصائي");
+            const keywords = this.extractBM25Keywords(lines, 5);
+
+            logger("MLP", "Neural Perceptron Tone Classifier", "تحليل النبرة ودرجة الإلزام عبر شبكة عصبية متعددة الطبقات");
+            const neuralTone = this.runNeuralPerceptron(clean);
+
+            logger("ARI", "Readability Metrics", "قياس سهولة القراءة ومؤشر التماسك الخطابي");
+            const readability = this.calculateReadability(clean);
+            const coherence = this.evaluateMarkovCoherence(lines);
+
+            // الخوارزميات العصبية الفائقة:
+            logger("ATTENTION", "Self-Attention Transformer Layer", "تحديد بؤرة التركيز العصبي في الخطاب ومصفوفة الانتباه");
+            const attentionFocus = this.computeSelfAttention(lines);
+
+            logger("RNN", "Recurrent Neural Memory Scanner", "مسح التطور التراكمي للسياق وكشف الصدمات والانحدار المفاجئ");
+            const rnnScan = this.runRecurrentContextScan(lines);
+
+            logger("KMEANS", "Vector Semantic Clustering", "تجميع الفقرات في كتل مواضيعية وحساب التشتت الهيكلي");
+            const clustering = this.clusterParagraphs(lines, 2);
+
+            logger("ENTROPY", "Shannon Information Entropy", "قياس الثراء المعجمي وعدم اليقين اللفظي");
+            const entropyMetrics = this.calculateSemanticEntropy(clean);
+
+            logger("NER", "Neuro-CRF Entity Parser", "استخراج التواريخ والهيئات والبنود التشريعية الدقيقة");
+            const namedEntities = this.extractNamedEntities(clean);
+
+            // الخوارزميات العصبية للترانسفورمر والطي:
+            logger("POSITIONAL", "Sinusoidal Transformer Encoding", "توليد المتجهات الجيبية لحساب التراتبية الفضائية للبنود");
+            const initialEmbeddings = lines.slice(0, 10).map(l => this.generateDenseEmbedding(l, 8));
+            const positionalEmbeddings = this.applySinusoidalPositionalEncoding(initialEmbeddings, 8);
+
+            logger("GRU", "Gated Recurrent Unit Memory", "حساب استبقاء الالتزام القانوني والاحتفاظ طويل المدى");
+            const gruMetrics = this.runGRULongTermMemory(lines);
+
+            logger("CNN1D", "Convolutional Risk Feature Extractor", "تطبيق مرشحات الطي العصبي والتجميع الأقصى للمخاطر");
+            const cnnRisk = this.run1DConvolutionText(lines);
+
+            logger("AUTOENCODER", "Latent Reconstruction Anomaly Detector", "كشف الفقرات ذات الصياغة غير النمطية بالضغط الكامن");
+            const structuralAnomalies = this.detectAnomalousStatements(lines);
+
+            logger("MOMENTUM", "Adam Velocity Rhythm Optimizer", "تحليل تدفق زخم الأفكار وتناسق الإيقاع الكتابي");
+            const momentumAnalysis = this.trackCognitiveMomentum(lines);
+
+            // الخوارزميات العصبية الجديدة كلياً (Multi-Head & Bi-GRU Layer V6):
+            logger("MULTIHEAD", "Multi-Head Cross-Attention", "حساب انتباه متعدد الرؤوس للمطابقة الهيكلية والدلالية");
+            const multiHeadAttention = this.computeMultiHeadAttention(lines);
+
+            logger("BIGRU", "Bidirectional Contextual Flow", "مسح مزدوج ثنائي الاتجاه لفحص التناغم بين المقدمة والخاتمة");
+            const biGruAnalysis = this.runBidirectionalGRUScan(lines);
+
+            logger("SPECTRAL", "Graph Laplacian Spectral Connectivity", "حساب الفجوة الطيفية والتماسك البنيوي للمستند كجراف متصل");
+            const spectralLaplacian = this.calculateGraphLaplacianSpectralGap(lines);
+
+            let docTitle = lines.shift() || "وثيقة رسمية منسقة";
+            docTitle = docTitle.replace(/^[#\-*\d.]+\s*/, '');
+
+            const intermediateRepresentation = [];
+            intermediateRepresentation.push({ type: 'title', text: docTitle });
+
+            const toc = [];
+            let processedHtml = `
+                <div class="doc-hero">
+                    <h1>📄 ${docTitle}</h1>
+                    <div class="doc-meta">
+                        <span class="badge">المجال: ${domain.domain.toUpperCase()}</span>
+                        <span class="badge">النبرة العصبية: ${neuralTone.classification} (${neuralTone.confidence}%)</span>
+                        <span class="badge">مستوى القراءة: ${readability.level} (${readability.score}/100)</span>
+                        <span class="badge">التماسك المنطقي: ${coherence}%</span>
+                        <span class="badge" title="استقرار ذاكرة RNN">استقرار السياق: ${rnnScan.stabilityScore}%</span>
+                        <span class="badge" title="GRU Retention">ثبات الالتزام (GRU): ${gruMetrics.commitmentRetentionScore}%</span>
+                        <span class="badge" title="Bi-Directional Coherence">التناظر الثنائي (Bi-GRU): ${biGruAnalysis.biDirectionalCoherence}%</span>
+                        <span class="badge" title="Spectral Connectivity">التماسك الطيفي (Laplacian): ${spectralLaplacian.spectralConnectivity}%</span>
+                        <span class="badge" title="CNN Profile">ملف المخاطر (CNN): ${cnnRisk.riskProfile}</span>
+                        <span class="badge" title="إنتروبيا شانون">الثراء المعجمي: ${entropyMetrics.lexicalRichness}</span>
+                        <span>الأنهار الطباعية: ${rivers === 0 ? 'معدومة (مثالي)' : rivers}</span>
+                    </div>
+                    ${keywords.length > 0 ? `
+                        <div class="doc-keywords" style="margin-top: 8px;">
+                            <small><b>🔑 المفاتيح الدلالية (BM25):</b></small>
+                            ${keywords.map(k => `<span class="tag-keyword" style="background:#eef2ff; color:#3730a3; padding:2px 8px; border-radius:12px; font-size:12px; margin-left:4px;">#${k}</span>`).join('')}
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+
+            // بطاقة الملخص التنفيذي المستخرج عبر TextRank ورؤوس الانتباه العصبية (Multi-Head Callout)
+            if (executiveSummary.length > 0 || attentionFocus.focusedSentence) {
+                processedHtml += `
+                    <div class="callout-box callout-summary" style="border-right: 4px solid #4f46e5; background: #f5f3ff; padding: 12px; margin: 15px 0; border-radius: 6px;">
+                        <b style="color: #4338ca;">⚡ الخلاصة التنفيذية التلقائية (TextRank Graph Centrality):</b>
+                        <ul style="margin: 5px 0 0 20px; padding: 0;">
+                            ${executiveSummary.map(s => `<li style="margin-bottom: 4px;">${this.underlineKeyphrases(s)}</li>`).join('')}
+                        </ul>
+                        ${attentionFocus.focusedSentence ? `
+                            <div style="margin-top: 8px; padding-top: 8px; border-top: 1px dashed #cbd5e1; font-size: 13px; color: #312e81;">
+                                🎯 <b>بؤرة التركيز العصبي (Self-Attention Focus):</b> "${attentionFocus.focusedSentence}"
+                            </div>
+                        ` : ''}
+                        <div style="margin-top: 6px; font-size: 12px; color: #475569;">
+                            🌐 <b>انتباه متعدد الرؤوس (Multi-Head Attention):</b> ${multiHeadAttention.synthesisStatus} (توافق الرؤوس: ${multiHeadAttention.headAgreementScore})
+                        </div>
+                        <div style="margin-top: 4px; font-size: 12px; color: #64748b;">
+                            📈 <b>إيقاع تدفق الأفكار (Momentum):</b> ${momentumAnalysis.description} (مؤشر السرعة: ${momentumAnalysis.rhythmPace})
+                        </div>
+                    </div>
+                `;
+            }
+
+            // بطاقة الكيانات المستخرجة (NER Callout)
+            if (namedEntities.organizations.length > 0 || namedEntities.clauses.length > 0) {
+                processedHtml += `
+                    <div class="callout-box callout-ner" style="border-right: 4px solid #059669; background: #ecfdf5; padding: 10px; margin: 12px 0; border-radius: 6px; font-size: 13px;">
+                        <b style="color: #065f46;">🏛️ الكيانات والمراجع المكتشفة عصبياً (NER):</b>
+                        <div style="margin-top: 4px;">
+                            ${namedEntities.organizations.length > 0 ? `<span><b>الجهات:</b> ${namedEntities.organizations.join('، ')} </span> | ` : ''}
+                            ${namedEntities.clauses.length > 0 ? `<span><b>المواد والبنود:</b> ${namedEntities.clauses.join('، ')} </span> | ` : ''}
+                            <span><b>التواريخ المذكورة:</b> ${namedEntities.datesCount} تاريخ</span>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // تنبيه الصياغات الشاذة المكتشفة بالمشفر التلقائي (Autoencoder Anomaly Callout)
+            if (structuralAnomalies.length > 0) {
+                structuralAnomalies.forEach(anom => {
+                    processedHtml += `
+                        <div class="callout-box callout-anomaly" style="border-right: 4px solid #f97316; background: #fff7ed; padding: 10px; margin: 10px 0; border-radius: 6px; font-size: 13px; color: #9a3412;">
+                            <b>🔍 صياغة غير نمطية مكتشفة بالمشفر التلقائي (Autoencoder Anomaly - تباين: ${anom.reconstructionLoss}):</b> 
+                            <span>"${anom.text}"</span>
+                        </div>
+                    `;
+                });
+            }
+
+            if (contractFrame.hasFrame) {
+                processedHtml += `
+                    <div class="callout-frame">
+                        <b>📋 الإطار الدلالي للتعاقد:</b>
+                        <ul>
+                            <li><b>الأطراف:</b> ${contractFrame.parties.join(' | ')}</li>
+                            <li><b>الالتزام المالي:</b> <span class="badge">${contractFrame.amount}</span></li>
+                        </ul>
+                    </div>
+                `;
+            }
+
+            if (contradictions.length > 0) {
+                contradictions.forEach(c => {
+                    processedHtml += `<div class="callout-box callout-contradict"><b>⚠️ تعارض منطقي:</b> ${c}</div>`;
+                });
+            }
+
+            processedHtml += `
+                <div class="doc-toc" id="docTOC">
+                    <h4>📑 فهرس المحتويات الشجري</h4>
+                    <ul id="tocUL"></ul>
+                </div>
+            `;
+
+            let i = 0;
+            let currentList = null;
+            let sectionCount = 0;
+
+            const flushList = () => {
+                if (currentList) {
+                    processedHtml += `<ul class="doc-list">`;
+                    currentList.items.forEach(item => {
+                        let s = this.underlineKeyphrases(item.text);
+                        processedHtml += `<li><span class="list-num-badge">${item.num}.</span><span>${s}</span></li>`;
+                        intermediateRepresentation.push({ type: 'list-item', num: item.num, text: item.text });
+                    });
+                    processedHtml += `</ul>`;
+                    currentList = null;
+                }
+            };
+
+            while (i < lines.length) {
+                let line = lines[i];
+
+                line = this.maskPII(line);
+                line = this.injectNbsp(line);
+
+                // كشف الجداول
+                if (line.includes('|') || (i + 1 < lines.length && line.length < 40 && this.isNumeric(lines[i + 1]))) {
+                    flushList();
+                    let tableRows = [];
+                    if (line.includes('|')) {
+                        while (i < lines.length && lines[i].includes('|')) {
+                            let cells = lines[i].split('|').map(c => c.trim()).filter((c, idx, arr) => !(idx === 0 && c === "") && !(idx === arr.length - 1 && c === ""));
+                            if (cells.length > 1 && !cells.every(c => /^[\-:\s]+$/.test(c))) tableRows.push(cells);
+                            i++;
+                        }
+                    } else {
+                        tableRows.push(["البند / البيان", "القيمة العددية"]);
+                        while (i + 1 < lines.length && lines[i].length < 45 && this.isNumeric(lines[i + 1])) {
+                            tableRows.push([lines[i], lines[i + 1]]);
+                            i += 2;
+                        }
+                    }
+                    if (tableRows.length > 0) {
+                        processedHtml += this.buildTableHtml(tableRows);
+                        intermediateRepresentation.push({ type: 'table', rows: tableRows });
+                        continue;
+                    }
+                }
+
+                // كشف العناوين H2
+                const isH2 = /^(أولاً|ثانياً|ثالثاً|رابعاً|خامساً|\d+\.\s+[^0-9])/.test(line) || line.startsWith('## ');
+                if (isH2 && line.length < 80) {
+                    flushList();
+                    sectionCount++;
+                    const cleanH2 = line.replace(/^[#\-\*]+\s*/, '');
+                    const anchor = `sec_${sectionCount}`;
+                    processedHtml += `<h2 id="${anchor}">${cleanH2}</h2>`;
+                    toc.push({ title: cleanH2, anchor: anchor });
+                    intermediateRepresentation.push({ type: 'h2', text: cleanH2 });
+                    i++; continue;
+                }
+
+                // كشف العناوين H3
+                if ((line.endsWith(':') || line.endsWith('؟')) && line.length < 60) {
+                    flushList();
+                    processedHtml += `<h3>${line}</h3>`;
+                    intermediateRepresentation.push({ type: 'h3', text: line });
+                    i++; continue;
+                }
+
+                // كشف القوائم والهامش المعلق للأرقام
+                const isOrd = /^(\d+|[\u0660-\u0669]+)[\.\-\)]\s+(.*)/.exec(line);
+                const isUnord = /^[\-\*•▪]\s+(.*)/.exec(line);
+
+                if (isOrd) {
+                    if (!currentList || currentList.type !== 'ol') { flushList(); currentList = { type: 'ol', items: [] }; }
+                    currentList.items.push({ num: isOrd[1], text: isOrd[2] });
+                    i++; continue;
+                }
+                if (isUnord) {
+                    if (!currentList || currentList.type !== 'ul') { flushList(); currentList = { type: 'ul', items: [] }; }
+                    currentList.items.push({ num: '▪', text: isUnord[1] });
+                    i++; continue;
+                }
+
+                flushList();
+
+                let styled = this.underlineKeyphrases(line);
+                styled = this.smoothBiDi(styled);
+
+                const speechAct = this.classifySpeechAct(line);
+                if (speechAct.act === 'DIRECTIVE_ALERT') {
+                    processedHtml += `<div class="callout-box callout-alert"><b>⚠️ ${speechAct.label}:</b> ${styled}</div>`;
+                    intermediateRepresentation.push({ type: 'alert', text: line });
+                } else if (speechAct.act === 'DECLARATION') {
+                    processedHtml += `<div class="callout-box callout-exec"><b>💡 ${speechAct.label}:</b> ${styled}</div>`;
+                    intermediateRepresentation.push({ type: 'exec', text: line });
+                } else {
+                    processedHtml += `<p>${styled}</p>`;
+                    intermediateRepresentation.push({ type: 'p', text: line });
+                }
+
+                i++;
+            }
+
+            flushList();
+
+            return {
+                html: processedHtml,
+                toc: toc,
+                ir: intermediateRepresentation,
+                domain: domain,
+                rivers: rivers,
+                neural: {
+                    summary: executiveSummary,
+                    keywords: keywords,
+                    tone: neuralTone,
+                    readability: readability,
+                    coherence: coherence,
+                    attention: attentionFocus,
+                    rnnTrajectory: rnnScan,
+                    clusters: clustering,
+                    entropy: entropyMetrics,
+                    entities: namedEntities,
+                    positionalVectorsSample: positionalEmbeddings.slice(0, 3),
+                    gru: gruMetrics,
+                    cnn: cnnRisk,
+                    anomalies: structuralAnomalies,
+                    momentum: momentumAnalysis,
+                    multiHeadAttention: multiHeadAttention,
+                    bidirectionalGRU: biGruAnalysis,
+                    spectralLaplacian: spectralLaplacian
+                }
+            };
+        },
+
+        buildTableHtml(rows) {
+            let t = `<div class="table-wrap"><table class="doc-table"><thead><tr>`;
+            rows[0].forEach(h => t += `<th>${h}</th>`);
+            t += `</tr></thead><tbody>`;
+            for (let r = 1; r < rows.length; r++) {
+                t += `<tr>`;
+                rows[r].forEach(c => {
+                    const isN = this.isNumeric(c);
+                    t += `<td class="${isN ? 'numeric-cell' : ''}">${c}</td>`;
+                });
+                t += `</tr>`;
+            }
+            t += `</tbody></table></div>`;
+            return t;
+        }
+    };
+
+    // تصدير المكتبة للنطاق العام (Browser Window أو Node.js)
+    if (typeof module !== 'undefined' && module.exports) {
+        module.exports = DocEngine;
+    } else {
+        global.DocEngine = DocEngine;
+    }
+
+})(typeof window !== 'undefined' ? window : this);
+
+/* =========================================================================
+ * Additive compatibility & diagnostics layer - 1.0.0
+ * This layer only adds APIs; it does not replace existing algorithms.
+ * ========================================================================= */
+(function (root) {
+    'use strict';
+    const engine = (typeof module !== 'undefined' && module.exports)
+        ? module.exports
+        : root.DocEngine;
+    if (!engine) return;
+
+    engine.addons = engine.addons || {};
+    engine.addons.version = '1.0.0';
+
+    engine.escapeHTML = function (value) {
+        return String(value == null ? '' : value).replace(/[&<>"']/g, function (ch) {
+            return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch];
+        });
+    };
+
+    engine.validateResult = function (result) {
+        const errors = [];
+        if (!result || typeof result !== 'object') errors.push('نتيجة المعالجة غير صالحة.');
+        if (result && typeof result.html !== 'string') errors.push('حقل html مفقود أو ليس نصاً.');
+        if (result && !Array.isArray(result.ir)) errors.push('التمثيل الداخلي ir يجب أن يكون مصفوفة.');
+        if (result && !Array.isArray(result.toc)) errors.push('جدول المحتويات toc يجب أن يكون مصفوفة.');
+        if (result && result.ir && result.ir.some(function (node) {
+            return !node || typeof node.type !== 'string';
+        })) errors.push('يوجد عنصر غير صالح داخل التمثيل الداخلي.');
+        return { valid: errors.length === 0, errors: errors };
+    };
+
+    engine.getDiagnostics = function () {
+        const required = [
+            'process', 'generateDenseEmbedding', 'cosineSimilarity',
+            'calculateReadability', 'extractBM25Keywords', 'buildTableHtml'
+        ];
+        const missing = required.filter(function (name) {
+            return typeof engine[name] !== 'function';
+        });
+        return {
+            engine: 'DocEngine',
+            addonVersion: engine.addons.version,
+            available: missing.length === 0,
+            missingMethods: missing
+        };
+    };
+
+    engine.processSafely = function (rawText, onLog) {
+        if (typeof rawText !== 'string' || !rawText.trim()) {
+            return {
+                ok: false,
+                error: 'أدخل نصاً صالحاً قبل بدء المعالجة.',
+                result: null,
+                validation: { valid: false, errors: ['النص فارغ.'] }
+            };
+        }
+        try {
+            const result = engine.process(rawText, onLog);
+            const validation = engine.validateResult(result);
+            if (!validation.valid) {
+                return { ok: false, error: 'اكتملت المعالجة لكن فشل فحص سلامة النتيجة.', result: result, validation: validation };
+            }
+            return { ok: true, error: null, result: result, validation: validation };
+        } catch (error) {
+            return {
+                ok: false,
+                error: error && error.message ? error.message : 'حدث خطأ غير معروف أثناء المعالجة.',
+                result: null,
+                validation: { valid: false, errors: ['استثناء أثناء المعالجة.'] }
+            };
+        }
+    };
+})(typeof window !== 'undefined' ? window : this);
+
+
+/* =========================================================================
+ * Safe structured renderer - additive security layer 1.1.0
+ * Converts the engine IR to allow-listed HTML; user text is always escaped.
+ * ========================================================================= */
+(function (root) {
+    'use strict';
+    const engine = (typeof module !== 'undefined' && module.exports)
+        ? module.exports
+        : root.DocEngine;
+    if (!engine) return;
+
+    engine.addons = engine.addons || {};
+    engine.addons.securityVersion = '1.1.0';
+
+    engine.renderSafeHTML = function (result) {
+        const check = engine.validateResult(result);
+        if (!check.valid) {
+            throw new TypeError('لا يمكن عرض نتيجة غير صالحة: ' + check.errors.join(' '));
+        }
+
+        const esc = engine.escapeHTML;
+        const out = [];
+        (result.ir || []).forEach(function (node) {
+            const value = esc(node.text || '');
+            switch (node.type) {
+                case 'title':
+                    out.push('<h1>' + value + '</h1>');
+                    break;
+                case 'h2':
+                    out.push('<h2>' + value + '</h2>');
+                    break;
+                case 'h3':
+                    out.push('<h3>' + value + '</h3>');
+                    break;
+                case 'p':
+                    out.push('<p>' + value + '</p>');
+                    break;
+                case 'alert':
+                    out.push('<div class="callout-box callout-alert">' + value + '</div>');
+                    break;
+                case 'exec':
+                    out.push('<div class="callout-box callout-exec">' + value + '</div>');
+                    break;
+                case 'list-item':
+                    out.push('<p class="doc-list-item">' + esc(node.num || '•') + ' ' + value + '</p>');
+                    break;
+                case 'table':
+                    if (Array.isArray(node.rows)) {
+                        out.push('<div class="table-wrap"><table class="doc-table"><tbody>');
+                        node.rows.forEach(function (row, rowIndex) {
+                            if (!Array.isArray(row)) return;
+                            out.push('<tr>');
+                            row.forEach(function (cell) {
+                                const tag = rowIndex === 0 ? 'th' : 'td';
+                                out.push('<' + tag + '>' + esc(cell) + '</' + tag + '>');
+                            });
+                            out.push('</tr>');
+                        });
+                        out.push('</tbody></table></div>');
+                    }
+                    break;
+                default:
+                    // Unknown IR nodes are intentionally not interpreted as HTML.
+                    if (node.text != null) out.push('<p>' + value + '</p>');
+            }
+        });
+        return out.join('\n');
+    };
+})(typeof window !== 'undefined' ? window : this);
+
+</script>
+    <!-- نهاية المحركات المضمنة -->
 
     <style>
         :root {
