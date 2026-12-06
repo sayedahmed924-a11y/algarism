@@ -52,3 +52,9 @@ jobs:
         run: node tests/docx-semantic-document-engine.test.js
       - name: Verify semantic preview exists
         run: test -s "docx-semantic-preview.html"
+      - name: Check unified DOCX pipeline syntax
+        run: node --check "docx-unified-pipeline.js"
+      - name: Run unified DOCX pipeline tests
+        run: node tests/docx-unified-pipeline.test.js
+      - name: Verify unified DOCX preview exists
+        run: test -s "docx-unified-preview.html"
