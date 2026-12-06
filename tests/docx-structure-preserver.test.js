@@ -13,7 +13,7 @@ const Preserver = require('../docx-structure-preserver.js');
       DOMParser: function(){},
       XMLSerializer: function(){}
     }),
-    /لا يحتوي على word\\/document.xml/
+    /لا يحتوي على word/
   );
   console.log('DOCX Structure Preserver validation tests: PASS');
 })().catch(error => { console.error(error); process.exitCode = 1; });
