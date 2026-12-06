@@ -69,3 +69,16 @@ const output = await ArabicDocxFormatter.toBlob(sourceText, {}, {
 // output.blob هو ملف DOCX الناتج
 // output.sourcePreserved يوضح أن النص المصدر لم يُعدّل
 ```
+
+
+## الإضافة: تنسيق DOCX مع الحفاظ على البنية الأصلية
+- `docx-structure-preserver.js`: يعالج حزمة DOCX نفسها باستخدام JSZip وواجهات XML DOM، ويضيف خصائص اتجاه RTL والخط إلى فقرات ومقاطع النص داخل `word/document.xml`.
+- عند وجود `word/styles.xml` يتم تحديث نمط Normal بخط عربي واتجاه RTL.
+- لا يعيد بناء المستند من نص مستخرج؛ لذلك تبقى عقد الجداول والصور والرسومات والروابط والترويسات والتذييلات والعلاقات وبقية أجزاء الحزمة موجودة دون حذف.
+- المحاذاة إلى اليمين اختيارية؛ افتراضيًا لا يفرض المحرك تغيير محاذاة الفقرات حتى لا يطمس المحاذاة الخاصة الموجودة في المستند.
+- `docx-structure-preview.html`: صفحة مستقلة لتنسيق نسخة من ملف DOCX محليًا داخل المتصفح.
+- `tests/docx-structure-preserver.test.js`: اختبارات التحقق من المدخلات ووجود أجزاء DOCX المطلوبة.
+- مكتبة JSZip تُحمّل من CDN في صفحة التجربة الحالية؛ لذلك لا تزال الصفحة تحتاج اتصالًا بالإنترنت. كما أن الاختبارات الآلية الحالية تغطي التحقق من المدخلات، وليست اختبارًا مرئيًا شاملًا لكل تنسيقات Word أو تطبيقات Office.
+
+### الاستخدام
+`DocxStructurePreserver.formatArrayBuffer(arrayBuffer, { JSZip, DOMParser, XMLSerializer }, { fontFamily: 'Tahoma', forceRightAlignment: false })`
