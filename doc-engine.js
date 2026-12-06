@@ -1551,3 +1551,74 @@
         }
     };
 })(typeof window !== 'undefined' ? window : this);
+
+
+/* =========================================================================
+ * Safe structured renderer - additive security layer 1.1.0
+ * Converts the engine IR to allow-listed HTML; user text is always escaped.
+ * ========================================================================= */
+(function (root) {
+    'use strict';
+    const engine = (typeof module !== 'undefined' && module.exports)
+        ? module.exports
+        : root.DocEngine;
+    if (!engine) return;
+
+    engine.addons = engine.addons || {};
+    engine.addons.securityVersion = '1.1.0';
+
+    engine.renderSafeHTML = function (result) {
+        const check = engine.validateResult(result);
+        if (!check.valid) {
+            throw new TypeError('لا يمكن عرض نتيجة غير صالحة: ' + check.errors.join(' '));
+        }
+
+        const esc = engine.escapeHTML;
+        const out = [];
+        (result.ir || []).forEach(function (node) {
+            const value = esc(node.text || '');
+            switch (node.type) {
+                case 'title':
+                    out.push('<h1>' + value + '</h1>');
+                    break;
+                case 'h2':
+                    out.push('<h2>' + value + '</h2>');
+                    break;
+                case 'h3':
+                    out.push('<h3>' + value + '</h3>');
+                    break;
+                case 'p':
+                    out.push('<p>' + value + '</p>');
+                    break;
+                case 'alert':
+                    out.push('<div class="callout-box callout-alert">' + value + '</div>');
+                    break;
+                case 'exec':
+                    out.push('<div class="callout-box callout-exec">' + value + '</div>');
+                    break;
+                case 'list-item':
+                    out.push('<p class="doc-list-item">' + esc(node.num || '•') + ' ' + value + '</p>');
+                    break;
+                case 'table':
+                    if (Array.isArray(node.rows)) {
+                        out.push('<div class="table-wrap"><table class="doc-table"><tbody>');
+                        node.rows.forEach(function (row, rowIndex) {
+                            if (!Array.isArray(row)) return;
+                            out.push('<tr>');
+                            row.forEach(function (cell) {
+                                const tag = rowIndex === 0 ? 'th' : 'td';
+                                out.push('<' + tag + '>' + esc(cell) + '</' + tag + '>');
+                            });
+                            out.push('</tr>');
+                        });
+                        out.push('</tbody></table></div>');
+                    }
+                    break;
+                default:
+                    // Unknown IR nodes are intentionally not interpreted as HTML.
+                    if (node.text != null) out.push('<p>' + value + '</p>');
+            }
+        });
+        return out.join('\n');
+    };
+})(typeof window !== 'undefined' ? window : this);
