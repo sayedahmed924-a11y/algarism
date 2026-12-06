@@ -34,3 +34,7 @@ jobs:
         run: node --check "docx-structure-preserver.js"
       - name: Run DOCX structure preserver tests
         run: node tests/docx-structure-preserver.test.js
+      - name: Check DOCX intelligence engine syntax
+        run: node --check "docx-intelligence-engine.js"
+      - name: Run DOCX intelligence engine tests
+        run: node tests/docx-intelligence-engine.test.js
