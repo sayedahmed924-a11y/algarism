@@ -12,7 +12,7 @@ const libraries = [
   {
     name: "docx 8.5.0",
     src: "https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.min.js",
-    file: "node_modules/docx/build/index.umd.min.js"
+    file: "node_modules/docx/build/index.umd.js"
   },
   {
     name: "JSZip 3.10.1",
