@@ -1,0 +1,22 @@
+name: DocEngine tests
+
+on:
+  push:
+    branches: [main, "additive/**"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  smoke-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Syntax check
+        run: node --check "doc-engine.js"
+      - name: Run smoke tests
+        run: node tests/smoke.test.js
