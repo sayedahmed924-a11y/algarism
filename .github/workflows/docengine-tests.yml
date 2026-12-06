@@ -46,3 +46,9 @@ jobs:
         run: node tests/docx-table-intelligence.test.js
       - name: Verify DOCX table intelligence preview exists
         run: test -s "docx-table-intelligence-preview.html"
+      - name: Check semantic document engine syntax
+        run: node --check "docx-semantic-document-engine.js"
+      - name: Run semantic document engine tests
+        run: node tests/docx-semantic-document-engine.test.js
+      - name: Verify semantic preview exists
+        run: test -s "docx-semantic-preview.html"
