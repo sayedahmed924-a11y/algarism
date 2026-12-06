@@ -30,3 +30,7 @@ jobs:
         run: node --check "arabic-docx-formatter.js"
       - name: Run Arabic DOCX formatter tests
         run: node tests/arabic-docx-formatter.test.js
+      - name: Check DOCX structure preserver syntax
+        run: node --check "docx-structure-preserver.js"
+      - name: Run DOCX structure preserver tests
+        run: node tests/docx-structure-preserver.test.js
