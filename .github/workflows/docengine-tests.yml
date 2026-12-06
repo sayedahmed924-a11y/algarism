@@ -58,3 +58,9 @@ jobs:
         run: node tests/docx-unified-pipeline.test.js
       - name: Verify unified DOCX preview exists
         run: test -s "docx-unified-preview.html"
+      - name: Check DOCX style recommendation syntax
+        run: node --check "docx-style-recommendation-engine.js"
+      - name: Run DOCX style recommendation tests
+        run: node tests/docx-style-recommendation-engine.test.js
+      - name: Verify style recommendation preview exists
+        run: test -s "docx-style-recommendation-preview.html"
