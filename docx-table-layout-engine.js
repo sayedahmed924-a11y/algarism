@@ -15,7 +15,7 @@
  function txt(n){return Array.from(n.getElementsByTagNameNS(W,'t')).map(x=>x.textContent||'').join('').trim();}
  function norm(s){return String(s||'').replace(/[٠-٩]/g,c=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(c))).replace(/[۰-۹]/g,c=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(c))).replace(/\s+/g,' ').trim();}
  function detect(values){
-  const samples=values.map(norm).filter(Boolean),scores=RULES.map(r=>({rule:r,count:samples.filter(v=>r.re.test(v)).length}));
+  const samples=values.map(norm).filter(Boolean),scores=RULES.map(r=>({rule:r,count:samples.filter(v=>r.re.test(v)&&!(r.type==='name'&&/(?:^|\\s)(?:نص|طويل|عبارة|عامة|بيان|معلومات|تفاصيل|ملاحظات)(?:\\s|$)/u.test(v))).length}));
   scores.sort((a,b)=>b.count-a.count);
   const best=scores[0],ratio=samples.length?best.count/samples.length:0;
   if(!best||ratio<.65)return {type:'text',label:'نص عام',confidence:0,align:'right',weight:2.2,samples:samples.length};
