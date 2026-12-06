@@ -44,7 +44,8 @@
   const tcPr=children(cell,'tcPr')[0]||ensure(cell,'tcPr','w:tcPr',true);
   if(!children(tcPr,'shd').length){
    const shd=doc.createElementNS(W,'w:shd');setW(shd,'val','clear');setW(shd,'color','auto');setW(shd,'fill',fill);
-   const border=children(tcPr,'tcBorders')[0];after(tcPr,shd,border);
+   const anchors=['tcW','gridSpan','hMerge','vMerge','tcBorders'].map(name=>children(tcPr,name)[0]).filter(Boolean);
+   after(tcPr,shd,anchors.length?anchors[anchors.length-1]:null);
   }
   const runs=Array.from(cell.getElementsByTagNameNS(W,'r'));
   runs.forEach(run=>{
@@ -89,7 +90,7 @@
    zip.file(name,result.xml);result.tables.forEach(t=>all.push(Object.assign({part:name},t)));
   }
   const blob=await zip.generateAsync({type:'blob',compression:'DEFLATE'});
-  return {blob,tables:all,tableCount:all.length,formattedHeaders:names.reduce((n)=>n,0)===0?0:all.filter(t=>t.headerDetected).length,
+  return {blob,tables:all,tableCount:all.length,formattedHeaders:options&&options.formatDetectedHeaders?all.filter(t=>t.headerDetected).length:0,
    modifiedParts:names,sourceStructurePreserved:true};
  }
  const api={version:'1.0.0',normalize,classifyTable,analyzeXml,processArrayBuffer};
