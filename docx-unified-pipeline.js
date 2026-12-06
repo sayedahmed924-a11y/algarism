@@ -43,11 +43,16 @@
    pipeline:['docx-structure-preserver','docx-semantic-heading-enhancement'],
    note:'تم التفويض إلى محرك التنسيق الموجود؛ لا يجري هذا المسار إعادة صياغة النص.'};
  }
+ async function formatWithProfile(buffer,libraries,options){
+  const engine=(libraries&&libraries.DocxProfileFormatter)||root.DocxProfileFormatter;
+  if(!engine||typeof engine.formatArrayBuffer!=='function')throw new Error('محرك تطبيق التنسيق غير متاح.');
+  return engine.formatArrayBuffer(buffer,libraries,options||{});
+ }
  function recommendStyles(semanticReport,tableReport,options,styleEngine){
   const engine=styleEngine||root.DocxStyleRecommendationEngine;
   if(!engine||typeof engine.recommend!=='function')throw new Error('محرك اقتراح التصميم غير متاح.');
   return engine.recommend(semanticReport,tableReport,options||{});
  }
- const api={version:'1.1.0',analyzeText,analyzeArrayBuffer,formatArrayBuffer,recommendStyles};
+ const api={version:'1.2.0',analyzeText,analyzeArrayBuffer,formatArrayBuffer,recommendStyles,formatWithProfile};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.DocxUnifiedPipeline=api;
 })(typeof window!=='undefined'?window:this);
