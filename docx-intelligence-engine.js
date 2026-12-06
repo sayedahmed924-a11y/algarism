@@ -23,6 +23,7 @@
     return 'body';
   }
   function parse(xml, env) {
+    assert(env && env.DOMParser && env.XMLSerializer, 'واجهات XML DOM غير متاحة.');
     const doc = new env.DOMParser().parseFromString(xml, 'application/xml');
     assert(!doc.getElementsByTagName('parsererror').length, 'تعذر تحليل أحد أجزاء XML.');
     return doc;
